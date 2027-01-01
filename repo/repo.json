@@ -1,0 +1,20 @@
+{
+ "name": "DuoActionButton",
+ "description": "The status icons of the iPhone Duo as a second Action button.",
+ "packages": [
+  {
+   "id": "DuoActionButton",
+   "name": "DuoActionButton",
+   "version": "1.0",
+   "author": "beinglida",
+   "description": "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.",
+   "section": "iPhone Duo",
+   "only": "duo",
+   "readyMade": true,
+   "file": "packages/DuoActionButton-1.0.json",
+   "sha256": "54623ced1d46f00eb9308d2e7198147bae0bc56b9abadbf5ef686ef10c3c35ee",
+   "icon": "icons/DuoActionButton.png"
+  }
+ ],
+ "icon": "icon.png"
+}

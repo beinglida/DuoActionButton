@@ -1,0 +1,22 @@
+{
+  "id": "DuoActionButton",
+  "name": "DuoActionButton",
+  "version": "1.0",
+  "author": "beinglida",
+  "section": "iPhone Duo",
+  "only": "duo",
+  "readyMade": true,
+  "description": "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.",
+  "prefs": [
+    { "key": "single", "title": "One tap", "kind": "choice", "default": "Flashlight", "options": ["Nothing", "Flashlight", "Camera", "Silent mode", "Screenshot", "Lock", "ClipLog", "App", "Shortcut"] },
+    { "key": "singleTarget", "title": "One tap: app or shortcut", "kind": "text", "default": "" },
+    { "key": "double", "title": "Two taps", "kind": "choice", "default": "Camera", "options": ["Nothing", "Flashlight", "Camera", "Silent mode", "Screenshot", "Lock", "ClipLog", "App", "Shortcut"] },
+    { "key": "doubleTarget", "title": "Two taps: app or shortcut", "kind": "text", "default": "" },
+    { "key": "hold", "title": "Long press", "kind": "choice", "default": "App", "options": ["Nothing", "Flashlight", "Camera", "Silent mode", "Screenshot", "Lock", "ClipLog", "App", "Shortcut"] },
+    { "key": "holdTarget", "title": "Long press: app or shortcut", "kind": "text", "default": "" },
+    { "key": "timeout", "title": "Time for the second tap (s)", "kind": "slider", "default": 0.3, "min": 0.2, "max": 1, "step": 0.05 },
+    { "kind": "link", "title": "GitHub: beinglida/DuoActionButton", "url": "https://github.com/beinglida/DuoActionButton" },
+    { "kind": "link", "title": "X: @dreamer_in_ca", "url": "https://x.com/dreamer_in_ca" },
+    { "kind": "note", "title": "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once." }
+  ]
+}

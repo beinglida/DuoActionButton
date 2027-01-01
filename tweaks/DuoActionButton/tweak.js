@@ -1,0 +1,106 @@
+// DuoActionButton - the status icons of the iPhone Duo (Wi-Fi, clock, battery) as a second Action button.
+// One tap, two taps and a long press do what the settings say. A script for jinsb: it lives in SpringBoard.
+const app = () => cls("UIApplication").sharedApplication();
+const items = x => { if (!x) return []; if (Array.isArray(x)) return x; const a = []; for (let i = 0, n = Number(x.count()); i < n; i++) a.push(x.objectAtIndex_(i)); return a; };
+const safe = (what, fn) => { try { return fn(); } catch (e) { log(what + ": " + e); } };
+// An app is given by its bundle identifier, by its name, or by a part of either. An exact match counts more than a part, a name
+// more than an identifier, and of several the one with the shortest name.
+const found = {};
+function bundleID(what) {
+  if (found[what]) return found[what]; const all = cls("SBApplicationController").sharedInstance();
+  if (all.applicationWithBundleIdentifier_(what)) return found[what] = what;
+  const ask = what.toLowerCase(); let best = null, rank = Infinity;
+  for (const a of items(all.allApplications())) {
+    if (a.hasHiddenTag()) continue; const id = String(a.bundleIdentifier() || ""), name = String(a.displayName() || "").trim(), n = name.toLowerCase(), i = id.toLowerCase();
+    const r = (n === ask ? 0 : i === ask ? 1 : n.startsWith(ask) ? 2 : n.includes(ask) ? 3 : i.includes(ask) ? 4 : Infinity) * 1000 + name.length; if (r < rank) { rank = r; best = id; }
+  }
+  if (!best) { log("no app " + what); return null; } log(what + " is " + best); return found[what] = best;
+}
+// Opens an app on the display in use. -launchApplicationWithIdentifier:suspended: names no display, and the iPhone Duo has two; the way
+// accessibility opens an app asks for the scene of the display in use first (SpringBoard of 27.2.1).
+function openApp(id) {
+  const a = cls("SBApplicationController").sharedInstance().applicationWithBundleIdentifier_(id); if (!a) { log("no app " + id); return; } let way = "the display in use";
+  try { cls("SBMainWorkspace").sharedInstance()._activateApplicationFromAccessibility_(a); }
+  catch (e) { log("open: " + e); way = "the older way"; app().launchApplicationWithIdentifier_suspended_(id, false); }
+  after(1.5, () => safe("open", () => { const s = a.processState(); log(id + " (" + way + "): " + (!s ? "not running" : s.isForeground() ? "in front" : "running, not in front")); }));
+}
+const ACTIONS = {
+  "Flashlight": () => { const c = cls("SBUIFlashlightController").sharedInstance(); c.setLevel_(c.level() ? 0 : 4); },
+  "Camera": () => openApp("com.apple.camera"),
+  "Silent mode": () => { const r = app().ringerControl(); r.setRingerMuted_withFeedback_reason_clientType_(!r._accessibilityIsRingerMuted(), true, "DuoActionButton", 0); },
+  "Screenshot": () => app().takeScreenshot(),
+  "Lock": () => app()._simulateLockButtonPress(),
+  "ClipLog": () => post("com.34306.cliplog.toggle"),                  // (the tweak ClipLog of jinsb has to be on)
+  "App": what => { const id = what && bundleID(what); if (id) openApp(id); },
+  "Shortcut": what => { if (what) app().openURL_options_completionHandler_(cls("NSURL").URLWithString_("shortcuts://run-shortcut?name=" + encodeURIComponent(what)), {}, null); },
+};
+let taps = 0, turn = 0;                          // taps so far; every tap makes the earlier waits void
+
+const target = how => String(pref(how + "Target") || "").trim();
+function fire(how) {                             // "single", "double" or "hold"
+  taps = 0; turn++; const action = String(pref(how));
+  log(how + ": " + action); if (ACTIONS[action]) ACTIONS[action](target(how));
+}
+function tapped() {
+  const mine = ++turn;
+  if (++taps >= 2) { fire("double"); return; }
+  if (pref("double") === "Nothing") { fire("single"); return; }          // nothing to wait for
+  const wait = Number(pref("timeout"));
+  after(wait >= 0.15 && wait <= 1.5 ? wait : 0.3, () => { if (mine === turn) fire("single"); });
+}
+
+// iOS opens Control Centre with a tap. Its three gesture recognizers (an app, the layout of several, the window of the status
+// bar) all end in this one message (SpringBoard of 27.2.1). The swipe from the corner has a way of its own and is left alone.
+if (!hook("SBControlCenterCoordinator", "handleIndirectStatusBarAction", (self, orig) => {
+  if (self.isPresented()) return orig();
+  after(0, tapped); return true;                 // (not while SpringBoard waits in this call)
+})) log("not on this version of iOS: a tap stays as it is");
+
+// In an app iOS may look for a double tap itself. Its recognizer then takes both taps, and the hook above hears of neither.
+hook("SBDeviceApplicationSceneViewController", "_statusBarDoubleTapTop:", () => { after(0, () => fire("double")); });
+
+// ---- a long press ----
+// iOS has its tap on the status bar itself (STUIStatusBar; SpringBoard of 27.2.1), on the home screen and over an app alike: ours is on
+// the same view, so it is there wherever the tap is. The card an app lies in and the windows of the home screen have one too, which says
+// no everywhere but on the status icons. (MilkyWay has one on the cards, for the app switcher. Ours is a little quicker, and UIKit lets
+// only one begin.)
+const CARD = "SBFluidSwitcherItemContainer", ICONS = "STUIStatusBarForegroundView", HOME = "SBRootFolderView", BAR = "STUIStatusBar", NAME = "DuoActionButton.hold", ROOM = 6;
+let holder = null, heldAt = 0;
+function holdWanted() { const action = pref("hold"); return !!ACTIONS[action] && (action !== "App" && action !== "Shortcut" || target("hold") !== ""); }       // without an app the press is left to others
+const onScreen = v => { const w = v.window(), r = v.convertRect_toView_(v.bounds(), w), at = w.convertPoint_toWindow_([r[0], r[1]], null); return [at[0], at[1], r[2], r[3]]; };
+const fullSize = (v, r) => { const b = v.bounds(), a = b[2] * b[3]; return a > 0 && Math.abs(r[2] * r[3] / a - 1) < 0.03; };       // (a card in the app switcher is smaller)
+function overIcons(g) {
+  const on = g.view(), w = on && on.window(); if (!w || !fullSize(on, onScreen(on))) return false; if (String(on.class()) === BAR) return true;      // (it takes touches on its icons alone)
+  const p = w.convertPoint_toWindow_(g.locationInView_(w), null), scene = w.windowScene();
+  const inside = (r, room) => p[0] >= r[0] - room && p[0] <= r[0] + r[2] + room && p[1] >= r[1] - room && p[1] <= r[1] + r[3] + room;
+  const shown = v => { const u = v.window(); return u && !u.isHidden() && !v.isHidden() && v.alpha() >= 0.01 && u.windowScene() === scene; };       // (the iPhone Duo has a scene for each display)
+  if (!views(ICONS).some(v => { if (!shown(v)) return false; const r = onScreen(v); return fullSize(v, r) && inside(r, ROOM); })) return false;
+  return !views(CARD).some(c => { if (c.window() !== w || !shown(c)) return false; const r = onScreen(c); return !fullSize(c, r) && inside(r, 0); });       // a card of the app switcher lies there
+}
+function barOf(v) {                              // the status bar an icon is in; null for the one of Control Centre
+  let bar = null; for (let n = 0; v && n < 16; n++, v = v.superview()) { const c = String(v.class()); if (!bar && c === BAR) bar = v; if (c.startsWith("CCUI")) return null; } return bar;
+}
+const onIcon = v => !!v && String(v.class()).startsWith("STUIStatusBarImageView");
+function detach(v) { for (const g of items(v.gestureRecognizers())) if (g.name() === NAME) v.removeGestureRecognizer_(g); }
+function attach(v) {                             // v: a card or a window
+  if (!holder || items(v.gestureRecognizers()).some(g => g.name() === NAME)) return;
+  const g = cls("UILongPressGestureRecognizer").alloc().initWithTarget_action_(holder, "held:");
+  g.setName_(NAME); g.setMinimumPressDuration_(0.4); g.setDelegate_(holder); v.addGestureRecognizer_(g);
+}
+function places(fn) {
+  for (const c of views(CARD)) safe("card", () => fn(c));
+  for (const v of views(ICONS)) safe("status bar", () => { const bar = barOf(v); if (bar) fn(bar); });
+  for (const name of [HOME, ICONS]) for (const v of views(name)) safe("window", () => { const w = v.window(); if (w) fn(w); });
+}
+safe("long press", () => {
+  holder = newClass("DuoActionButtonHold", "NSObject", {
+    "held:": ["v24@0:8@16", (self, orig, g) => { if (g.state() !== 1 || Date.now() - heldAt < 300) return; heldAt = Date.now(); log("held on " + String(g.view().class())); after(0, () => fire("hold")); }],
+    "gestureRecognizerShouldBegin:": ["B24@0:8@16", (self, orig, g) => safe("long press", () => holdWanted() && overIcons(g)) === true],
+    "gestureRecognizer:shouldRequireFailureOfGestureRecognizer:": ["B32@0:8@16@24", (self, orig, g, other) => safe("long press", () => other.isKindOfClass_(cls("UILongPressGestureRecognizer")) && onIcon(other.view())) === true],       // NetHUD's long press on the bell goes first
+  }).alloc().init();
+  hook(CARD, "didMoveToWindow", (self, orig) => { orig(); safe("card", () => { if (self.window()) attach(self); }); });
+  for (const name of [HOME, ICONS]) hook(name, "didMoveToWindow", (self, orig) => { orig(); safe("window", () => { const w = self.window(); if (!w) return; if (name === ICONS) { const bar = barOf(self); if (bar) attach(bar); } attach(w); }); });
+  let bars = 0; places(v => { detach(v); attach(v); if (String(v.class()) === BAR) bars++; }); log("long press: on " + bars + " status bar(s)");        // (one that an earlier run left has no target any more)
+});
+
+onSwitch(on => { taps = 0; turn++; if (holder) places(on ? attach : detach); });      // switched off, the hooks pass everything on: a tap opens Control Centre again
