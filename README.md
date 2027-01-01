@@ -4,7 +4,7 @@
 
 A second Action button for the iPhone Duo, in the status bar. Tap, double-tap or hold the status icons (Wi-Fi, clock, battery) and the phone does what you chose, instead of opening Control Center.
 
-By **beinglida** · Version 1.3 · [GitHub](https://github.com/beinglida/DuoActionButton) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram group](https://t.me/SDKShift)
+By **beinglida** · Version 1.4 · [GitHub](https://github.com/beinglida/DuoActionButton) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram group](https://t.me/SDKShift)
 
 ## Features
 
@@ -35,7 +35,7 @@ By **beinglida** · Version 1.3 · [GitHub](https://github.com/beinglida/DuoActi
 - An app is given by its name as on the Home Screen (`Safari`) or its bundle ID (`com.google.ios.youtube`). A part of either is enough.
 - The time to wait for the second tap can be set from 0.2 to 1 second. With "Nothing" for two taps, one tap acts at once.
 - A short vibration tells that an action runs. Four strengths, from light to very strong, or off; a new choice is felt at once.
-- The animation of the flashlight in the Dynamic Island can be shown as in iOS, without its blur, or not at all. Without it, the brightness cannot be set there.
+- The animation of the flashlight in the Dynamic Island can be shown as in iOS, without the blur in it and around it, or not at all. Without it, the brightness cannot be set there.
 - The settings come in 9 languages: English (default), 简体中文, 繁體中文, 日本語, 한국어, Español, Français, Deutsch, Tiếng Việt.
 - Switched off, a tap opens Control Center again.
 

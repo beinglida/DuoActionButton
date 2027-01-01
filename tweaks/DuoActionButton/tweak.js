@@ -117,18 +117,28 @@ safe("long press", () => {
 
 // ---- what iOS shows while the flashlight is on ----
 // It is an activity of the Dynamic Island. SpringBoard (27.2.1) makes it when it hears of the new level; not told, it shows nothing. The
-// blur of the island comes from two places, its container and the views in it, each with a radius of its own.
+// blur comes from three places: the container of the island and the views in it, each with a radius of its own, and a layer under the
+// island that blurs what lies around it while it is large (the variableBlurView of its controller).
 let lit = false, litAt = 0;
 const light = () => pref("torch"), noBlur = () => light() === "Without blur" && (lit || Date.now() - litAt < 2000);
 safe("flashlight", () => { lit = cls("SBUIFlashlightController").sharedInstance().level() > 0; });
 for (const sel of ["flashlightLevelDidChange:", "flashlightAvailabilityDidChange:"]) if (!hook("SBFlashlightActivityManager", sel, (self, orig) => {
-  safe("flashlight", () => { const now = cls("SBUIFlashlightController").sharedInstance().level() > 0; if (now !== lit) { lit = now; litAt = Date.now(); told = false; } });
+  safe("flashlight", () => { const now = cls("SBUIFlashlightController").sharedInstance().level() > 0; if (now !== lit) { lit = now; litAt = Date.now(); told = false; after(2.1, () => safe("blur around", settle)); } for (const v of views(AROUND)) around(v); });
   if (light() === "None" && lit) return;          // (off is always passed on: what is there has to go)
   orig();
 })) log("no " + sel);
 let told = false;
+const AROUND = "SBSystemApertureBackgroundBlurView", still = new Map();      // the views whose blur rests
+const backdrops = (layer, depth = 0) => (layer.isKindOfClass_(cls("CABackdropLayer")) ? [layer] : []).concat(depth < 4 ? items(layer.sublayers()).flatMap(l => backdrops(l, depth + 1)) : []);
+function around(v, off = noBlur()) {              // a backdrop layer that is not enabled shows nothing; iOS hides and moves the view as ever
+  const id = String(v.hash()); if (still.has(id) === off) return; const layers = backdrops(v.layer()); for (const l of layers) l.setEnabled_(!off);
+  if (off) still.set(id, v); else still.delete(id); log("blur around the island " + (off ? "off" : "on") + " (" + String(v.class()) + ", " + layers.length + " layer(s))");
+}
+function settle(all) { for (const v of [...still.values()]) if (all === true || !noBlur()) around(v, false); }
+if (!hook("SBSystemApertureViewController", "variableBlurView", (self, orig) => { const v = orig(); if (v && (still.size || noBlur())) safe("blur around", () => around(v)); return v; })) log("no variableBlurView");
+onPrefs(() => safe("blur around", settle));
 for (const [name, sel] of [["SBSystemApertureContainerView", "setBlurRadius:"], ["UIView", "setSauiBlurRadius:"]]) if (!hook(name, sel, (self, orig, radius) => {
   if (!(radius > 0) || !noBlur()) return orig(); if (!told) { told = true; log("blur of " + radius + " left out (" + name + ")"); } orig(0);
 })) log("no " + sel);
 
-onSwitch(on => { taps = 0; turn++; if (holder) places(on ? attach : detach); });      // switched off, the hooks pass everything on: a tap opens Control Centre again
+onSwitch(on => { taps = 0; turn++; if (!on) safe("blur around", () => settle(true)); if (holder) places(on ? attach : detach); });      // switched off, the hooks pass everything on: a tap opens Control Centre again
