@@ -4,7 +4,7 @@
 
 给 iPhone Duo 加上第二个操作按钮，就在状态栏上。点一下、连点两下或长按状态图标（Wi-Fi、时钟、电池），就会执行你选的动作，不再打开控制中心。
 
-作者 **beinglida** · 版本 1.0.1 · [GitHub](https://github.com/beinglida/DuoActionButton) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca)
+作者 **beinglida** · 版本 1.0.2 · [GitHub](https://github.com/beinglida/DuoActionButton) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram 群组](https://t.me/SDKShift)
 
 ## 功能
 
@@ -92,3 +92,4 @@
 
 - GitHub：[beinglida/DuoActionButton](https://github.com/beinglida/DuoActionButton)
 - X：[@dreamer_in_ca](https://x.com/dreamer_in_ca)
+- Telegram 群组：[t.me/SDKShift](https://t.me/SDKShift)

@@ -1,7 +1,7 @@
 {
   "id": "DuoActionButton",
   "name": "DuoActionButton",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "beinglida",
   "section": "iPhone Duo",
   "only": "duo",
@@ -17,7 +17,8 @@
     { "key": "timeout", "title": "Time for the second tap (s)", "kind": "slider", "default": 0.3, "min": 0.2, "max": 1, "step": 0.05 },
     { "kind": "link", "title": "GitHub: beinglida/DuoActionButton", "url": "https://github.com/beinglida/DuoActionButton" },
     { "kind": "link", "title": "X: @dreamer_in_ca", "url": "https://x.com/dreamer_in_ca" },
+    { "kind": "link", "title": "Telegram: t.me/SDKShift", "url": "https://t.me/SDKShift" },
     { "kind": "note", "title": "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once." },
-    { "kind": "note", "older": true, "title": "Author: beinglida\nX: @dreamer_in_ca\nGitHub: beinglida/DuoActionButton" }
+    { "kind": "note", "older": true, "title": "Author: beinglida\nX: @dreamer_in_ca\nTelegram: t.me/SDKShift\nGitHub: beinglida/DuoActionButton" }
   ]
 }
