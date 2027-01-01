@@ -27,7 +27,11 @@
    "Light": "轻",
    "Medium": "中",
    "Strong": "强",
-   "Very strong": "很强"
+   "Very strong": "很强",
+   "Flashlight animation": "手电筒动画",
+   "As in iOS": "与 iOS 相同",
+   "Without blur": "去掉模糊",
+   "None": "不显示"
   }
  },
  {
@@ -58,7 +62,11 @@
    "Light": "輕",
    "Medium": "中",
    "Strong": "強",
-   "Very strong": "很強"
+   "Very strong": "很強",
+   "Flashlight animation": "手電筒動畫",
+   "As in iOS": "與 iOS 相同",
+   "Without blur": "去除模糊",
+   "None": "不顯示"
   }
  },
  {
@@ -89,7 +97,11 @@
    "Light": "弱",
    "Medium": "中",
    "Strong": "強",
-   "Very strong": "最強"
+   "Very strong": "最強",
+   "Flashlight animation": "フラッシュライトのアニメーション",
+   "As in iOS": "iOSと同じ",
+   "Without blur": "ぼかしなし",
+   "None": "表示しない"
   }
  },
  {
@@ -120,7 +132,11 @@
    "Light": "약하게",
    "Medium": "보통",
    "Strong": "강하게",
-   "Very strong": "매우 강하게"
+   "Very strong": "매우 강하게",
+   "Flashlight animation": "손전등 애니메이션",
+   "As in iOS": "iOS와 동일",
+   "Without blur": "흐림 효과 없음",
+   "None": "표시 안 함"
   }
  },
  {
@@ -151,7 +167,11 @@
    "Light": "Suave",
    "Medium": "Media",
    "Strong": "Fuerte",
-   "Very strong": "Muy fuerte"
+   "Very strong": "Muy fuerte",
+   "Flashlight animation": "Animación de la linterna",
+   "As in iOS": "Como en iOS",
+   "Without blur": "Sin desenfoque",
+   "None": "Ninguna"
   }
  },
  {
@@ -182,7 +202,11 @@
    "Light": "Légère",
    "Medium": "Moyenne",
    "Strong": "Forte",
-   "Very strong": "Très forte"
+   "Very strong": "Très forte",
+   "Flashlight animation": "Animation de la lampe torche",
+   "As in iOS": "Comme dans iOS",
+   "Without blur": "Sans flou",
+   "None": "Aucune"
   }
  },
  {
@@ -213,7 +237,11 @@
    "Light": "Leicht",
    "Medium": "Mittel",
    "Strong": "Stark",
-   "Very strong": "Sehr stark"
+   "Very strong": "Sehr stark",
+   "Flashlight animation": "Animation der Taschenlampe",
+   "As in iOS": "Wie in iOS",
+   "Without blur": "Ohne Unschärfe",
+   "None": "Keine"
   }
  },
  {
@@ -244,7 +272,11 @@
    "Light": "Nhẹ",
    "Medium": "Vừa",
    "Strong": "Mạnh",
-   "Very strong": "Rất mạnh"
+   "Very strong": "Rất mạnh",
+   "Flashlight animation": "Hiệu ứng đèn pin",
+   "As in iOS": "Như iOS",
+   "Without blur": "Không làm mờ",
+   "None": "Không hiển thị"
   }
  }
 ]

@@ -115,4 +115,20 @@ safe("long press", () => {
   let bars = 0; places(v => { detach(v); attach(v); if (String(v.class()) === BAR) bars++; }); log("long press: on " + bars + " status bar(s)");        // (one that an earlier run left has no target any more)
 });
 
+// ---- what iOS shows while the flashlight is on ----
+// It is an activity of the Dynamic Island. SpringBoard (27.2.1) makes it when it hears of the new level; not told, it shows nothing. The
+// blur of the island comes from two places, its container and the views in it, each with a radius of its own.
+let lit = false, litAt = 0;
+const light = () => pref("torch"), noBlur = () => light() === "Without blur" && (lit || Date.now() - litAt < 2000);
+safe("flashlight", () => { lit = cls("SBUIFlashlightController").sharedInstance().level() > 0; });
+for (const sel of ["flashlightLevelDidChange:", "flashlightAvailabilityDidChange:"]) if (!hook("SBFlashlightActivityManager", sel, (self, orig) => {
+  safe("flashlight", () => { const now = cls("SBUIFlashlightController").sharedInstance().level() > 0; if (now !== lit) { lit = now; litAt = Date.now(); told = false; } });
+  if (light() === "None" && lit) return;          // (off is always passed on: what is there has to go)
+  orig();
+})) log("no " + sel);
+let told = false;
+for (const [name, sel] of [["SBSystemApertureContainerView", "setBlurRadius:"], ["UIView", "setSauiBlurRadius:"]]) if (!hook(name, sel, (self, orig, radius) => {
+  if (!(radius > 0) || !noBlur()) return orig(); if (!told) { told = true; log("blur of " + radius + " left out (" + name + ")"); } orig(0);
+})) log("no " + sel);
+
 onSwitch(on => { taps = 0; turn++; if (holder) places(on ? attach : detach); });      // switched off, the hooks pass everything on: a tap opens Control Centre again
