@@ -4,7 +4,7 @@
 
 给 iPhone Duo 加上第二个操作按钮，就在状态栏上。点一下、连点两下或长按状态图标（Wi-Fi、时钟、电池），就会执行你选的动作，不再打开控制中心。
 
-作者 **beinglida** · 版本 1.0.2 · [GitHub](https://github.com/beinglida/DuoActionButton) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram 群组](https://t.me/SDKShift)
+作者 **beinglida** · 版本 1.1 · [GitHub](https://github.com/beinglida/DuoActionButton) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram 群组](https://t.me/SDKShift)
 
 ## 功能
 
@@ -34,6 +34,7 @@
 - 桌面和 App 里、合上和展开时都可以使用。App 会在当前使用的那块屏幕上打开。
 - 指定 App 时，填桌面上显示的名称（`Safari`）或 Bundle ID（`com.google.ios.youtube`），只填一部分也可以。
 - 等待第二下的时间可以调，从 0.2 到 1 秒。“连点两下”设为“无”时，点一下会立即执行。
+- 触发功能时会短震一下，可以关闭。
 - 设置页有 9 种语言：English（默认）、简体中文、繁體中文、日本語、한국어、Español、Français、Deutsch、Tiếng Việt。
 - 关闭插件后，点按恢复为打开控制中心。
 

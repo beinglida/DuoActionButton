@@ -4,7 +4,7 @@ const source = fs.readFileSync(path.join(dir, "tweak.js"), "utf8"), pkg = JSON.p
 let clock = 1e6; Date.now = () => clock;
 const defaults = Object.fromEntries(pkg.prefs.filter(r => r.key).map(r => [r.key, r.default]));
 function run(prefs = {}) {
-  const p = { ...defaults, ...prefs }, hooks = {}, did = [], timers = []; let now = 0, sw;
+  const p = { ...defaults, ...prefs }, hooks = {}, did = [], timers = [], buzzes = []; let now = 0, sw;
   const app = { launchApplicationWithIdentifier_suspended_: a => did.push("old way " + a), takeScreenshot: () => did.push("screenshot"), _simulateLockButtonPress: () => did.push("lock"),
     openURL_options_completionHandler_: u => did.push(u), ringerControl: () => ({ _accessibilityIsRingerMuted: () => false, setRingerMuted_withFeedback_reason_clientType_: m => did.push("mute " + m) }) };
   // a screen: the card of an app, the home screen, the status icons at the top right
@@ -16,11 +16,11 @@ function run(prefs = {}) {
   const centre = view("STUIStatusBar", [0, 0, 400, 130], win), inCentre = view("STUIStatusBarForegroundView", [310, 10, 80, 110], win); inCentre.sup = centre; centre.sup = view("CCUIStatusBar", [0, 0, 400, 130], win);
   const apps = [["com.apple.Safari.hidden", "Safari", true], ["com.apple.mobilesafari", "Safari"], ["com.tencent.xin", "WeChat"], ["com.apple.camera", "Camera"], ["com.google.ios.youtube", "YouTube"], ["com.google.ios.youtubemusic", "YouTube Music"]].map(([i, n, h]) => ({ bundleIdentifier: () => i, displayName: () => n, hasHiddenTag: () => !!h, processState: () => ({ isForeground: () => true }) }));
   const workspace = p.noWorkspace ? null : { sharedInstance: () => ({ _activateApplicationFromAccessibility_: a => did.push(a.bundleIdentifier()) }) };
-  const classes = { SBMainWorkspace: workspace, SBApplicationController: { sharedInstance: () => ({ applicationWithBundleIdentifier_: i => apps.find(a => a.bundleIdentifier() === i) || null, allApplications: () => apps }) }, UILongPressGestureRecognizer: { alloc: () => ({ initWithTarget_action_: press }) }, UIApplication: { sharedApplication: () => app }, SBUIFlashlightController: { sharedInstance: () => ({ level: () => 0, setLevel_: () => did.push("light") }) }, NSURL: { URLWithString_: s => s } };
+  const classes = { UIImpactFeedbackGenerator: p.noEngine ? null : { alloc: () => ({ initWithStyle_: () => ({ impactOccurred: () => buzzes.push(did.length) }) }) }, SBMainWorkspace: workspace, SBApplicationController: { sharedInstance: () => ({ applicationWithBundleIdentifier_: i => apps.find(a => a.bundleIdentifier() === i) || null, allApplications: () => apps }) }, UILongPressGestureRecognizer: { alloc: () => ({ initWithTarget_action_: press }) }, UIApplication: { sharedApplication: () => app }, SBUIFlashlightController: { sharedInstance: () => ({ level: () => 0, setLevel_: () => did.push("light") }) }, NSURL: { URLWithString_: s => s } };
   const api = { cls: n => classes[n], pref: k => p[k] ?? null, log() {}, post: n => did.push(n), after: (s, f) => timers.push([now + s, f]), onSwitch: f => { sw = f; }, views: n => all.filter(v => v.c === n), newClass: (n, a, m) => { own = m; return { alloc: () => ({ init: () => ({}) }) }; }, hook: (c, s, f) => { hooks[c + " " + s] = f; return true; } };
   new Function(...Object.keys(api), source)(...Object.values(api));
   const held = (on, p) => { const g = on.gs[0]; if (!g) return false; g.p = p; if (own["gestureRecognizerShouldBegin:"][1](null, null, g) !== true) return false; own["held:"][1](null, null, g); return true; };
-  return { did, bar, image, centre, card, win, icons, held, other: v => { const g = press(); g.on = v; return own["gestureRecognizer:shouldRequireFailureOfGestureRecognizer:"][1](null, null, null, g); }, sw: on => sw(on),
+  return { did, buzzes, bar, image, centre, card, win, icons, held, other: v => { const g = press(); g.on = v; return own["gestureRecognizer:shouldRequireFailureOfGestureRecognizer:"][1](null, null, null, g); }, sw: on => sw(on),
     go(t) { for (;;) { timers.sort((a, b) => a[0] - b[0]); if (!timers.length || timers[0][0] > t + 1e-9) break; const [at, f] = timers.shift(); now = at; f(); } now = t; return did; },
     tap: open => hooks["SBControlCenterCoordinator handleIndirectStatusBarAction"]({ isPresented: () => !!open }, () => "orig"),
     double: () => hooks["SBDeviceApplicationSceneViewController _statusBarDoubleTapTop:"]({}, () => "orig") };
@@ -55,6 +55,11 @@ r = run({ holdTarget: "com.tencent.xin" }); assert(!r.held(r.card, [100, 300]));
 r = run({ hold: "Flashlight" }); assert(r.held(r.card, W)); assert.deepStrictEqual(r.go(5), ["light"]);
 r = run({ hold: "Nothing" }); assert(!r.held(r.card, W));
 r = run({ holdTarget: "com.tencent.xin" }); assert(r.other(r.image)); assert(!r.other(r.bar)); assert(!r.other(r.card)); r.sw(false); assert.strictEqual(r.card.gs.length + r.win.gs.length, 0); r.sw(true); assert.strictEqual(r.card.gs.length, 1); assert.strictEqual(r.win.gs.length, 1);
+// vibration: once with every action, before it; not with "Nothing", without an app, or twice with silent mode
+const buzzes = (prefs, what = "tap") => { const x = run(prefs); if (what === "two") { x.tap(); x.go(0.1); } if (what === "hold") x.held(x.bar, W); else x.tap(); x.go(5); return x.buzzes; };
+assert.deepStrictEqual(buzzes({}), [0]); assert.deepStrictEqual(buzzes({}, "two"), [0]); assert.deepStrictEqual(buzzes({ holdTarget: "WeChat" }, "hold"), [0]); assert.deepStrictEqual(buzzes({ vibrate: false }), []);
+for (const single of ["Nothing", "App", "Shortcut", "Silent mode"]) assert.deepStrictEqual(buzzes({ single }), [], single);
+r = run({ noEngine: true }); r.tap(); assert.deepStrictEqual(r.go(5), ["light"]);                                                                  // it does not stand in the way of the action
 // the languages: every text the settings show is there, in each of them
 const languages = JSON.parse(fs.readFileSync(path.join(dir, "languages.json"), "utf8")), texts = new Set(["Language", "Author", pkg.description]);
 for (const row of pkg.prefs) { if (row.kind === "link" || row.older) continue; texts.add(row.title); for (const o of row.options || []) if (o !== "ClipLog") texts.add(o); }

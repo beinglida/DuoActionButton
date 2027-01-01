@@ -36,10 +36,18 @@ const ACTIONS = {
 };
 let taps = 0, turn = 0;                          // taps so far; every tap makes the earlier waits void
 
+// A short tap of the Taptic Engine, as a button gives one. iOS gives its own with silent mode: not two of them.
+let engine = null;
+function buzz(action) {
+  const on = pref("vibrate"); if (on === false || on === 0 || action === "Silent mode") return;
+  safe("vibration", () => { if (!engine) engine = cls("UIImpactFeedbackGenerator").alloc().initWithStyle_(1); engine.impactOccurred(); });
+}
 const target = how => String(pref(how + "Target") || "").trim();
 function fire(how) {                             // "single", "double" or "hold"
   taps = 0; turn++; const action = String(pref(how));
-  log(how + ": " + action); if (ACTIONS[action]) ACTIONS[action](target(how));
+  log(how + ": " + action); if (!ACTIONS[action]) return; const what = target(how);
+  if (what || (action !== "App" && action !== "Shortcut")) buzz(action);
+  ACTIONS[action](what);
 }
 function tapped() {
   const mine = ++turn;
