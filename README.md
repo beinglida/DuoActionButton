@@ -4,7 +4,7 @@
 
 A second Action button for the iPhone Duo, in the status bar. Tap, double-tap or hold the status icons (Wi-Fi, clock, battery) and the phone does what you chose, instead of opening Control Center.
 
-Version 1.0 · [GitHub](https://github.com/beinglida/DuoActionButton) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca)
+By **beinglida** · Version 1.0.1 · [GitHub](https://github.com/beinglida/DuoActionButton) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca)
 
 ## Features
 

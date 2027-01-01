@@ -56,7 +56,7 @@ r = run({ hold: "Flashlight" }); assert(r.held(r.card, W)); assert.deepStrictEqu
 r = run({ hold: "Nothing" }); assert(!r.held(r.card, W));
 r = run({ holdTarget: "com.tencent.xin" }); assert(r.other(r.image)); assert(!r.other(r.bar)); assert(!r.other(r.card)); r.sw(false); assert.strictEqual(r.card.gs.length + r.win.gs.length, 0); r.sw(true); assert.strictEqual(r.card.gs.length, 1); assert.strictEqual(r.win.gs.length, 1);
 // the languages: every text the settings show is there, in each of them
-const languages = JSON.parse(fs.readFileSync(path.join(dir, "languages.json"), "utf8")), texts = new Set(["Language", pkg.description]);
-for (const row of pkg.prefs) { if (row.kind === "link") continue; texts.add(row.title); for (const o of row.options || []) if (o !== "ClipLog") texts.add(o); }
+const languages = JSON.parse(fs.readFileSync(path.join(dir, "languages.json"), "utf8")), texts = new Set(["Language", "Author", pkg.description]);
+for (const row of pkg.prefs) { if (row.kind === "link" || row.older) continue; texts.add(row.title); for (const o of row.options || []) if (o !== "ClipLog") texts.add(o); }
 assert.strictEqual(languages.length, 8); for (const l of languages) { assert.deepStrictEqual([...texts].filter(t => !l.strings[t]), [], l.name); assert.deepStrictEqual(Object.keys(l.strings).filter(t => !texts.has(t)), [], l.name); }
 console.log("tests passed");
