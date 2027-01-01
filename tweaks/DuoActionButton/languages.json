@@ -22,7 +22,12 @@
    "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.": "把 iPhone Duo 的状态图标（Wi-Fi、时钟、电池）变成第二个操作按钮：点一下、连点两下、长按各执行一个动作，不再打开控制中心。长按可以打开你指定的 App。从右上角下滑仍可打开控制中心。",
    "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once.": "选择“App”时填写桌面上显示的名称（Safari）或 Bundle ID（com.google.ios.youtube），只填一部分也可以。选择“快捷指令”时填写其名称。没有填写 App 时，长按不起作用。“连点两下”设为“无”时，点一下会立即执行。",
    "Author": "作者",
-   "Vibrate when an action runs": "触发功能时震动"
+   "Vibrate when an action runs": "触发功能时震动",
+   "Vibration strength": "震动强度",
+   "Light": "轻",
+   "Medium": "中",
+   "Strong": "强",
+   "Very strong": "很强"
   }
  },
  {
@@ -48,7 +53,12 @@
    "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.": "將 iPhone Duo 的狀態圖示（Wi-Fi、時鐘、電池）變成第二個動作按鈕：點一下、連點兩下、長按各執行一個動作，不再打開控制中心。長按可以打開你指定的 App。從右上角向下滑動仍可打開控制中心。",
    "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once.": "選擇「App」時，輸入主畫面上顯示的名稱（Safari）或 Bundle ID（com.google.ios.youtube），只輸入一部分也可以。選擇「捷徑」時，輸入其名稱。未輸入 App 時，長按不會有作用。「連點兩下」設為「無」時，點一下會立即執行。",
    "Author": "作者",
-   "Vibrate when an action runs": "觸發功能時震動"
+   "Vibrate when an action runs": "觸發功能時震動",
+   "Vibration strength": "震動強度",
+   "Light": "輕",
+   "Medium": "中",
+   "Strong": "強",
+   "Very strong": "很強"
   }
  },
  {
@@ -74,7 +84,12 @@
    "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.": "iPhone Duoのステータスアイコン（Wi-Fi、時計、バッテリー）を2つ目のアクションボタンにします。1回タップ、2回タップ、長押しのそれぞれに動作を割り当てられ、コントロールセンターは開かなくなります。長押しで指定したアプリを開けます。右上から下にスワイプすると、これまでどおりコントロールセンターが開きます。",
    "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once.": "「アプリ」では、ホーム画面に表示される名前（Safari）またはバンドルID（com.google.ios.youtube）を入力します。一部だけでもかまいません。「ショートカット」では、その名前を入力します。アプリを入力するまで長押しは機能しません。「2回タップ」を「なし」にすると、1回タップがすぐに実行されます。",
    "Author": "作者",
-   "Vibrate when an action runs": "動作の実行時に振動"
+   "Vibrate when an action runs": "動作の実行時に振動",
+   "Vibration strength": "振動の強さ",
+   "Light": "弱",
+   "Medium": "中",
+   "Strong": "強",
+   "Very strong": "最強"
   }
  },
  {
@@ -100,7 +115,12 @@
    "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.": "iPhone Duo의 상태 아이콘(Wi-Fi, 시계, 배터리)을 두 번째 동작 버튼으로 바꿉니다. 한 번 탭, 두 번 탭, 길게 누르기에 각각 원하는 동작을 지정할 수 있으며, 제어 센터는 열리지 않습니다. 길게 누르면 지정한 앱을 열 수 있습니다. 오른쪽 상단에서 쓸어내리면 제어 센터가 그대로 열립니다.",
    "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once.": "‘앱’을 선택하면 홈 화면에 표시되는 이름(Safari)이나 번들 ID(com.google.ios.youtube)를 입력하세요. 일부만 입력해도 됩니다. ‘단축어’를 선택하면 단축어 이름을 입력하세요. 앱을 입력하기 전에는 길게 눌러도 동작하지 않습니다. ‘두 번 탭’을 ‘없음’으로 설정하면 한 번 탭이 바로 실행됩니다.",
    "Author": "제작자",
-   "Vibrate when an action runs": "동작 실행 시 진동"
+   "Vibrate when an action runs": "동작 실행 시 진동",
+   "Vibration strength": "진동 세기",
+   "Light": "약하게",
+   "Medium": "보통",
+   "Strong": "강하게",
+   "Very strong": "매우 강하게"
   }
  },
  {
@@ -126,7 +146,12 @@
    "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.": "Convierte los iconos de estado del iPhone Duo (Wi-Fi, reloj, batería) en un segundo botón Acción: un toque, dos toques y mantener pulsado hacen lo que elijas, en lugar de abrir el centro de control. Al mantener pulsado se puede abrir la app que quieras. Deslizar hacia abajo desde la esquina superior derecha sigue abriendo el centro de control.",
    "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once.": "Para «App», escribe su nombre tal como aparece en la pantalla de inicio (Safari) o su ID de paquete (com.google.ios.youtube); basta con una parte. Para «Atajo», escribe su nombre. Mantener pulsado no hace nada hasta que indiques una app. Si eliges «Nada» para dos toques, un toque actúa al instante.",
    "Author": "Autor",
-   "Vibrate when an action runs": "Vibrar al ejecutar una acción"
+   "Vibrate when an action runs": "Vibrar al ejecutar una acción",
+   "Vibration strength": "Intensidad de la vibración",
+   "Light": "Suave",
+   "Medium": "Media",
+   "Strong": "Fuerte",
+   "Very strong": "Muy fuerte"
   }
  },
  {
@@ -152,7 +177,12 @@
    "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.": "Transforme les icônes d’état de l’iPhone Duo (Wi-Fi, horloge, batterie) en un second bouton Action : un toucher, deux touchers et un appui long font ce que vous choisissez, au lieu d’ouvrir le centre de contrôle. Un appui long peut ouvrir l’app de votre choix. Balayer vers le bas depuis le coin supérieur droit ouvre toujours le centre de contrôle.",
    "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once.": "Pour « App », saisissez son nom tel qu’affiché sur l’écran d’accueil (Safari) ou son identifiant de bundle (com.google.ios.youtube) ; une partie suffit. Pour « Raccourci », saisissez son nom. L’appui long ne fait rien tant qu’aucune app n’est indiquée. Avec « Rien » pour deux touchers, un toucher agit immédiatement.",
    "Author": "Auteur",
-   "Vibrate when an action runs": "Vibrer lorsqu’une action s’exécute"
+   "Vibrate when an action runs": "Vibrer lorsqu’une action s’exécute",
+   "Vibration strength": "Intensité de la vibration",
+   "Light": "Légère",
+   "Medium": "Moyenne",
+   "Strong": "Forte",
+   "Very strong": "Très forte"
   }
  },
  {
@@ -178,7 +208,12 @@
    "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.": "Macht die Statussymbole des iPhone Duo (WLAN, Uhr, Batterie) zu einer zweiten Aktionstaste: Einmal tippen, zweimal tippen und gedrückt halten lösen jeweils eine Aktion deiner Wahl aus, statt das Kontrollzentrum zu öffnen. Gedrückt halten kann eine App deiner Wahl öffnen. Streichen von der rechten oberen Ecke nach unten öffnet weiterhin das Kontrollzentrum.",
    "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once.": "Gib für „App“ den Namen wie auf dem Home-Bildschirm (Safari) oder die Bundle-ID (com.google.ios.youtube) ein; ein Teil genügt. Gib für „Kurzbefehl“ dessen Namen ein. Gedrückt halten bewirkt nichts, solange keine App angegeben ist. Steht „Zweimal tippen“ auf „Nichts“, wirkt einmal Tippen sofort.",
    "Author": "Autor",
-   "Vibrate when an action runs": "Vibrieren, wenn eine Aktion ausgeführt wird"
+   "Vibrate when an action runs": "Vibrieren, wenn eine Aktion ausgeführt wird",
+   "Vibration strength": "Vibrationsstärke",
+   "Light": "Leicht",
+   "Medium": "Mittel",
+   "Strong": "Stark",
+   "Very strong": "Sehr stark"
   }
  },
  {
@@ -204,7 +239,12 @@
    "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.": "Biến các biểu tượng trạng thái của iPhone Duo (Wi-Fi, đồng hồ, pin) thành nút Tác vụ thứ hai: chạm một lần, chạm hai lần và nhấn giữ thực hiện tác vụ bạn chọn, thay vì mở Trung tâm điều khiển. Nhấn giữ có thể mở ứng dụng bạn chọn. Vuốt xuống từ góc trên bên phải vẫn mở Trung tâm điều khiển.",
    "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once.": "Với “Ứng dụng”, hãy nhập tên như trên Màn hình chính (Safari) hoặc ID gói (com.google.ios.youtube); chỉ cần một phần. Với “Phím tắt”, hãy nhập tên của phím tắt. Nhấn giữ không có tác dụng cho đến khi bạn nhập ứng dụng. Nếu chọn “Không làm gì” cho chạm hai lần, chạm một lần sẽ có tác dụng ngay.",
    "Author": "Tác giả",
-   "Vibrate when an action runs": "Rung khi thực hiện tác vụ"
+   "Vibrate when an action runs": "Rung khi thực hiện tác vụ",
+   "Vibration strength": "Độ mạnh của rung",
+   "Light": "Nhẹ",
+   "Medium": "Vừa",
+   "Strong": "Mạnh",
+   "Very strong": "Rất mạnh"
   }
  }
 ]

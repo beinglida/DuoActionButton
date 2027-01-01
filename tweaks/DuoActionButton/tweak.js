@@ -37,16 +37,20 @@ const ACTIONS = {
 let taps = 0, turn = 0;                          // taps so far; every tap makes the earlier waits void
 
 // A short tap of the Taptic Engine, as a button gives one. iOS gives its own with silent mode: not two of them.
-let engine = null;
-function buzz(action) {
-  const on = pref("vibrate"); if (on === false || on === 0 || action === "Silent mode") return;
-  safe("vibration", () => { if (!engine) engine = cls("UIImpactFeedbackGenerator").alloc().initWithStyle_(1); engine.impactOccurred(); });
+// [style of UIImpactFeedbackGenerator, how many]: heavy is the strongest single one there is, so more than that is several in a row.
+const STRENGTH = { "Light": [0, 1], "Medium": [1, 1], "Strong": [2, 1], "Very strong": [2, 4] }, engines = {};
+const strength = () => { const s = String(pref("strength")); return STRENGTH[s] ? s : "Strong"; }, vibrates = () => { const on = pref("vibrate"); return on !== false && on !== 0; };
+function buzz() {
+  const [style, times] = STRENGTH[strength()], one = () => safe("vibration", () => { if (!engines[style]) engines[style] = cls("UIImpactFeedbackGenerator").alloc().initWithStyle_(style); engines[style].impactOccurred(); });
+  one(); for (let n = 1; n < times; n++) after(n * 0.05, one);
 }
+let felt = strength() + vibrates();
+onPrefs(() => { const now = strength() + vibrates(); if (now === felt) return; felt = now; if (vibrates()) after(0, buzz); });        // a new choice can be felt at once
 const target = how => String(pref(how + "Target") || "").trim();
 function fire(how) {                             // "single", "double" or "hold"
   taps = 0; turn++; const action = String(pref(how));
   log(how + ": " + action); if (!ACTIONS[action]) return; const what = target(how);
-  if (what || (action !== "App" && action !== "Shortcut")) buzz(action);
+  if (what || (action !== "App" && action !== "Shortcut")) { if (vibrates() && action !== "Silent mode") buzz(); }
   ACTIONS[action](what);
 }
 function tapped() {

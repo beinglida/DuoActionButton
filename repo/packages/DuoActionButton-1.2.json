@@ -1,0 +1,383 @@
+{
+ "id": "DuoActionButton",
+ "name": "DuoActionButton",
+ "version": "1.2",
+ "author": "beinglida",
+ "description": "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.",
+ "section": "iPhone Duo",
+ "only": "duo",
+ "readyMade": true,
+ "prefs": [
+  {
+   "key": "single",
+   "title": "One tap",
+   "kind": "choice",
+   "default": "Flashlight",
+   "options": [
+    "Nothing",
+    "Flashlight",
+    "Camera",
+    "Silent mode",
+    "Screenshot",
+    "Lock",
+    "ClipLog",
+    "App",
+    "Shortcut"
+   ]
+  },
+  {
+   "key": "singleTarget",
+   "title": "One tap: app or shortcut",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "double",
+   "title": "Two taps",
+   "kind": "choice",
+   "default": "Camera",
+   "options": [
+    "Nothing",
+    "Flashlight",
+    "Camera",
+    "Silent mode",
+    "Screenshot",
+    "Lock",
+    "ClipLog",
+    "App",
+    "Shortcut"
+   ]
+  },
+  {
+   "key": "doubleTarget",
+   "title": "Two taps: app or shortcut",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "hold",
+   "title": "Long press",
+   "kind": "choice",
+   "default": "App",
+   "options": [
+    "Nothing",
+    "Flashlight",
+    "Camera",
+    "Silent mode",
+    "Screenshot",
+    "Lock",
+    "ClipLog",
+    "App",
+    "Shortcut"
+   ]
+  },
+  {
+   "key": "holdTarget",
+   "title": "Long press: app or shortcut",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "timeout",
+   "title": "Time for the second tap (s)",
+   "kind": "slider",
+   "default": 0.3,
+   "min": 0.2,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "key": "vibrate",
+   "title": "Vibrate when an action runs",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "strength",
+   "title": "Vibration strength",
+   "kind": "choice",
+   "default": "Strong",
+   "options": [
+    "Light",
+    "Medium",
+    "Strong",
+    "Very strong"
+   ]
+  },
+  {
+   "kind": "link",
+   "title": "GitHub: beinglida/DuoActionButton",
+   "url": "https://github.com/beinglida/DuoActionButton"
+  },
+  {
+   "kind": "link",
+   "title": "X: @dreamer_in_ca",
+   "url": "https://x.com/dreamer_in_ca"
+  },
+  {
+   "kind": "link",
+   "title": "Telegram: t.me/SDKShift",
+   "url": "https://t.me/SDKShift"
+  },
+  {
+   "kind": "note",
+   "title": "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once."
+  },
+  {
+   "kind": "note",
+   "older": true,
+   "title": "Author: beinglida\nX: @dreamer_in_ca\nTelegram: t.me/SDKShift\nGitHub: beinglida/DuoActionButton"
+  }
+ ],
+ "script": "// DuoActionButton - the status icons of the iPhone Duo (Wi-Fi, clock, battery) as a second Action button.\n// One tap, two taps and a long press do what the settings say. A script for jinsb: it lives in SpringBoard.\nconst app = () => cls(\"UIApplication\").sharedApplication();\nconst items = x => { if (!x) return []; if (Array.isArray(x)) return x; const a = []; for (let i = 0, n = Number(x.count()); i < n; i++) a.push(x.objectAtIndex_(i)); return a; };\nconst safe = (what, fn) => { try { return fn(); } catch (e) { log(what + \": \" + e); } };\n// An app is given by its bundle identifier, by its name, or by a part of either. An exact match counts more than a part, a name\n// more than an identifier, and of several the one with the shortest name.\nconst found = {};\nfunction bundleID(what) {\n  if (found[what]) return found[what]; const all = cls(\"SBApplicationController\").sharedInstance();\n  if (all.applicationWithBundleIdentifier_(what)) return found[what] = what;\n  const ask = what.toLowerCase(); let best = null, rank = Infinity;\n  for (const a of items(all.allApplications())) {\n    if (a.hasHiddenTag()) continue; const id = String(a.bundleIdentifier() || \"\"), name = String(a.displayName() || \"\").trim(), n = name.toLowerCase(), i = id.toLowerCase();\n    const r = (n === ask ? 0 : i === ask ? 1 : n.startsWith(ask) ? 2 : n.includes(ask) ? 3 : i.includes(ask) ? 4 : Infinity) * 1000 + name.length; if (r < rank) { rank = r; best = id; }\n  }\n  if (!best) { log(\"no app \" + what); return null; } log(what + \" is \" + best); return found[what] = best;\n}\n// Opens an app on the display in use. -launchApplicationWithIdentifier:suspended: names no display, and the iPhone Duo has two; the way\n// accessibility opens an app asks for the scene of the display in use first (SpringBoard of 27.2.1).\nfunction openApp(id) {\n  const a = cls(\"SBApplicationController\").sharedInstance().applicationWithBundleIdentifier_(id); if (!a) { log(\"no app \" + id); return; } let way = \"the display in use\";\n  try { cls(\"SBMainWorkspace\").sharedInstance()._activateApplicationFromAccessibility_(a); }\n  catch (e) { log(\"open: \" + e); way = \"the older way\"; app().launchApplicationWithIdentifier_suspended_(id, false); }\n  after(1.5, () => safe(\"open\", () => { const s = a.processState(); log(id + \" (\" + way + \"): \" + (!s ? \"not running\" : s.isForeground() ? \"in front\" : \"running, not in front\")); }));\n}\nconst ACTIONS = {\n  \"Flashlight\": () => { const c = cls(\"SBUIFlashlightController\").sharedInstance(); c.setLevel_(c.level() ? 0 : 4); },\n  \"Camera\": () => openApp(\"com.apple.camera\"),\n  \"Silent mode\": () => { const r = app().ringerControl(); r.setRingerMuted_withFeedback_reason_clientType_(!r._accessibilityIsRingerMuted(), true, \"DuoActionButton\", 0); },\n  \"Screenshot\": () => app().takeScreenshot(),\n  \"Lock\": () => app()._simulateLockButtonPress(),\n  \"ClipLog\": () => post(\"com.34306.cliplog.toggle\"),                  // (the tweak ClipLog of jinsb has to be on)\n  \"App\": what => { const id = what && bundleID(what); if (id) openApp(id); },\n  \"Shortcut\": what => { if (what) app().openURL_options_completionHandler_(cls(\"NSURL\").URLWithString_(\"shortcuts://run-shortcut?name=\" + encodeURIComponent(what)), {}, null); },\n};\nlet taps = 0, turn = 0;                          // taps so far; every tap makes the earlier waits void\n\n// A short tap of the Taptic Engine, as a button gives one. iOS gives its own with silent mode: not two of them.\n// [style of UIImpactFeedbackGenerator, how many]: heavy is the strongest single one there is, so more than that is several in a row.\nconst STRENGTH = { \"Light\": [0, 1], \"Medium\": [1, 1], \"Strong\": [2, 1], \"Very strong\": [2, 4] }, engines = {};\nconst strength = () => { const s = String(pref(\"strength\")); return STRENGTH[s] ? s : \"Strong\"; }, vibrates = () => { const on = pref(\"vibrate\"); return on !== false && on !== 0; };\nfunction buzz() {\n  const [style, times] = STRENGTH[strength()], one = () => safe(\"vibration\", () => { if (!engines[style]) engines[style] = cls(\"UIImpactFeedbackGenerator\").alloc().initWithStyle_(style); engines[style].impactOccurred(); });\n  one(); for (let n = 1; n < times; n++) after(n * 0.05, one);\n}\nlet felt = strength() + vibrates();\nonPrefs(() => { const now = strength() + vibrates(); if (now === felt) return; felt = now; if (vibrates()) after(0, buzz); });        // a new choice can be felt at once\nconst target = how => String(pref(how + \"Target\") || \"\").trim();\nfunction fire(how) {                             // \"single\", \"double\" or \"hold\"\n  taps = 0; turn++; const action = String(pref(how));\n  log(how + \": \" + action); if (!ACTIONS[action]) return; const what = target(how);\n  if (what || (action !== \"App\" && action !== \"Shortcut\")) { if (vibrates() && action !== \"Silent mode\") buzz(); }\n  ACTIONS[action](what);\n}\nfunction tapped() {\n  const mine = ++turn;\n  if (++taps >= 2) { fire(\"double\"); return; }\n  if (pref(\"double\") === \"Nothing\") { fire(\"single\"); return; }          // nothing to wait for\n  const wait = Number(pref(\"timeout\"));\n  after(wait >= 0.15 && wait <= 1.5 ? wait : 0.3, () => { if (mine === turn) fire(\"single\"); });\n}\n\n// iOS opens Control Centre with a tap. Its three gesture recognizers (an app, the layout of several, the window of the status\n// bar) all end in this one message (SpringBoard of 27.2.1). The swipe from the corner has a way of its own and is left alone.\nif (!hook(\"SBControlCenterCoordinator\", \"handleIndirectStatusBarAction\", (self, orig) => {\n  if (self.isPresented()) return orig();\n  after(0, tapped); return true;                 // (not while SpringBoard waits in this call)\n})) log(\"not on this version of iOS: a tap stays as it is\");\n\n// In an app iOS may look for a double tap itself. Its recognizer then takes both taps, and the hook above hears of neither.\nhook(\"SBDeviceApplicationSceneViewController\", \"_statusBarDoubleTapTop:\", () => { after(0, () => fire(\"double\")); });\n\n// ---- a long press ----\n// iOS has its tap on the status bar itself (STUIStatusBar; SpringBoard of 27.2.1), on the home screen and over an app alike: ours is on\n// the same view, so it is there wherever the tap is. The card an app lies in and the windows of the home screen have one too, which says\n// no everywhere but on the status icons. (MilkyWay has one on the cards, for the app switcher. Ours is a little quicker, and UIKit lets\n// only one begin.)\nconst CARD = \"SBFluidSwitcherItemContainer\", ICONS = \"STUIStatusBarForegroundView\", HOME = \"SBRootFolderView\", BAR = \"STUIStatusBar\", NAME = \"DuoActionButton.hold\", ROOM = 6;\nlet holder = null, heldAt = 0;\nfunction holdWanted() { const action = pref(\"hold\"); return !!ACTIONS[action] && (action !== \"App\" && action !== \"Shortcut\" || target(\"hold\") !== \"\"); }       // without an app the press is left to others\nconst onScreen = v => { const w = v.window(), r = v.convertRect_toView_(v.bounds(), w), at = w.convertPoint_toWindow_([r[0], r[1]], null); return [at[0], at[1], r[2], r[3]]; };\nconst fullSize = (v, r) => { const b = v.bounds(), a = b[2] * b[3]; return a > 0 && Math.abs(r[2] * r[3] / a - 1) < 0.03; };       // (a card in the app switcher is smaller)\nfunction overIcons(g) {\n  const on = g.view(), w = on && on.window(); if (!w || !fullSize(on, onScreen(on))) return false; if (String(on.class()) === BAR) return true;      // (it takes touches on its icons alone)\n  const p = w.convertPoint_toWindow_(g.locationInView_(w), null), scene = w.windowScene();\n  const inside = (r, room) => p[0] >= r[0] - room && p[0] <= r[0] + r[2] + room && p[1] >= r[1] - room && p[1] <= r[1] + r[3] + room;\n  const shown = v => { const u = v.window(); return u && !u.isHidden() && !v.isHidden() && v.alpha() >= 0.01 && u.windowScene() === scene; };       // (the iPhone Duo has a scene for each display)\n  if (!views(ICONS).some(v => { if (!shown(v)) return false; const r = onScreen(v); return fullSize(v, r) && inside(r, ROOM); })) return false;\n  return !views(CARD).some(c => { if (c.window() !== w || !shown(c)) return false; const r = onScreen(c); return !fullSize(c, r) && inside(r, 0); });       // a card of the app switcher lies there\n}\nfunction barOf(v) {                              // the status bar an icon is in; null for the one of Control Centre\n  let bar = null; for (let n = 0; v && n < 16; n++, v = v.superview()) { const c = String(v.class()); if (!bar && c === BAR) bar = v; if (c.startsWith(\"CCUI\")) return null; } return bar;\n}\nconst onIcon = v => !!v && String(v.class()).startsWith(\"STUIStatusBarImageView\");\nfunction detach(v) { for (const g of items(v.gestureRecognizers())) if (g.name() === NAME) v.removeGestureRecognizer_(g); }\nfunction attach(v) {                             // v: a card or a window\n  if (!holder || items(v.gestureRecognizers()).some(g => g.name() === NAME)) return;\n  const g = cls(\"UILongPressGestureRecognizer\").alloc().initWithTarget_action_(holder, \"held:\");\n  g.setName_(NAME); g.setMinimumPressDuration_(0.4); g.setDelegate_(holder); v.addGestureRecognizer_(g);\n}\nfunction places(fn) {\n  for (const c of views(CARD)) safe(\"card\", () => fn(c));\n  for (const v of views(ICONS)) safe(\"status bar\", () => { const bar = barOf(v); if (bar) fn(bar); });\n  for (const name of [HOME, ICONS]) for (const v of views(name)) safe(\"window\", () => { const w = v.window(); if (w) fn(w); });\n}\nsafe(\"long press\", () => {\n  holder = newClass(\"DuoActionButtonHold\", \"NSObject\", {\n    \"held:\": [\"v24@0:8@16\", (self, orig, g) => { if (g.state() !== 1 || Date.now() - heldAt < 300) return; heldAt = Date.now(); log(\"held on \" + String(g.view().class())); after(0, () => fire(\"hold\")); }],\n    \"gestureRecognizerShouldBegin:\": [\"B24@0:8@16\", (self, orig, g) => safe(\"long press\", () => holdWanted() && overIcons(g)) === true],\n    \"gestureRecognizer:shouldRequireFailureOfGestureRecognizer:\": [\"B32@0:8@16@24\", (self, orig, g, other) => safe(\"long press\", () => other.isKindOfClass_(cls(\"UILongPressGestureRecognizer\")) && onIcon(other.view())) === true],       // NetHUD's long press on the bell goes first\n  }).alloc().init();\n  hook(CARD, \"didMoveToWindow\", (self, orig) => { orig(); safe(\"card\", () => { if (self.window()) attach(self); }); });\n  for (const name of [HOME, ICONS]) hook(name, \"didMoveToWindow\", (self, orig) => { orig(); safe(\"window\", () => { const w = self.window(); if (!w) return; if (name === ICONS) { const bar = barOf(self); if (bar) attach(bar); } attach(w); }); });\n  let bars = 0; places(v => { detach(v); attach(v); if (String(v.class()) === BAR) bars++; }); log(\"long press: on \" + bars + \" status bar(s)\");        // (one that an earlier run left has no target any more)\n});\n\nonSwitch(on => { taps = 0; turn++; if (holder) places(on ? attach : detach); });      // switched off, the hooks pass everything on: a tap opens Control Centre again\n",
+ "languages": [
+  {
+   "name": "简体中文",
+   "code": "zh-Hans",
+   "strings": {
+    "Language": "语言",
+    "One tap": "点一下",
+    "One tap: app or shortcut": "点一下：App 或快捷指令",
+    "Two taps": "连点两下",
+    "Two taps: app or shortcut": "连点两下：App 或快捷指令",
+    "Long press": "长按",
+    "Long press: app or shortcut": "长按：App 或快捷指令",
+    "Time for the second tap (s)": "等待第二下的时间（秒）",
+    "Nothing": "无",
+    "Flashlight": "手电筒",
+    "Camera": "相机",
+    "Silent mode": "静音模式",
+    "Screenshot": "截屏",
+    "Lock": "锁定",
+    "App": "App",
+    "Shortcut": "快捷指令",
+    "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.": "把 iPhone Duo 的状态图标（Wi-Fi、时钟、电池）变成第二个操作按钮：点一下、连点两下、长按各执行一个动作，不再打开控制中心。长按可以打开你指定的 App。从右上角下滑仍可打开控制中心。",
+    "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once.": "选择“App”时填写桌面上显示的名称（Safari）或 Bundle ID（com.google.ios.youtube），只填一部分也可以。选择“快捷指令”时填写其名称。没有填写 App 时，长按不起作用。“连点两下”设为“无”时，点一下会立即执行。",
+    "Author": "作者",
+    "Vibrate when an action runs": "触发功能时震动",
+    "Vibration strength": "震动强度",
+    "Light": "轻",
+    "Medium": "中",
+    "Strong": "强",
+    "Very strong": "很强"
+   }
+  },
+  {
+   "name": "繁體中文",
+   "code": "zh-Hant",
+   "strings": {
+    "Language": "語言",
+    "One tap": "點一下",
+    "One tap: app or shortcut": "點一下：App 或捷徑",
+    "Two taps": "連點兩下",
+    "Two taps: app or shortcut": "連點兩下：App 或捷徑",
+    "Long press": "長按",
+    "Long press: app or shortcut": "長按：App 或捷徑",
+    "Time for the second tap (s)": "等待第二下的時間（秒）",
+    "Nothing": "無",
+    "Flashlight": "手電筒",
+    "Camera": "相機",
+    "Silent mode": "靜音模式",
+    "Screenshot": "截圖",
+    "Lock": "鎖定",
+    "App": "App",
+    "Shortcut": "捷徑",
+    "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.": "將 iPhone Duo 的狀態圖示（Wi-Fi、時鐘、電池）變成第二個動作按鈕：點一下、連點兩下、長按各執行一個動作，不再打開控制中心。長按可以打開你指定的 App。從右上角向下滑動仍可打開控制中心。",
+    "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once.": "選擇「App」時，輸入主畫面上顯示的名稱（Safari）或 Bundle ID（com.google.ios.youtube），只輸入一部分也可以。選擇「捷徑」時，輸入其名稱。未輸入 App 時，長按不會有作用。「連點兩下」設為「無」時，點一下會立即執行。",
+    "Author": "作者",
+    "Vibrate when an action runs": "觸發功能時震動",
+    "Vibration strength": "震動強度",
+    "Light": "輕",
+    "Medium": "中",
+    "Strong": "強",
+    "Very strong": "很強"
+   }
+  },
+  {
+   "name": "日本語",
+   "code": "ja",
+   "strings": {
+    "Language": "言語",
+    "One tap": "1回タップ",
+    "One tap: app or shortcut": "1回タップ：アプリまたはショートカット",
+    "Two taps": "2回タップ",
+    "Two taps: app or shortcut": "2回タップ：アプリまたはショートカット",
+    "Long press": "長押し",
+    "Long press: app or shortcut": "長押し：アプリまたはショートカット",
+    "Time for the second tap (s)": "2回目のタップを待つ時間（秒）",
+    "Nothing": "なし",
+    "Flashlight": "フラッシュライト",
+    "Camera": "カメラ",
+    "Silent mode": "消音モード",
+    "Screenshot": "スクリーンショット",
+    "Lock": "ロック",
+    "App": "アプリ",
+    "Shortcut": "ショートカット",
+    "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.": "iPhone Duoのステータスアイコン（Wi-Fi、時計、バッテリー）を2つ目のアクションボタンにします。1回タップ、2回タップ、長押しのそれぞれに動作を割り当てられ、コントロールセンターは開かなくなります。長押しで指定したアプリを開けます。右上から下にスワイプすると、これまでどおりコントロールセンターが開きます。",
+    "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once.": "「アプリ」では、ホーム画面に表示される名前（Safari）またはバンドルID（com.google.ios.youtube）を入力します。一部だけでもかまいません。「ショートカット」では、その名前を入力します。アプリを入力するまで長押しは機能しません。「2回タップ」を「なし」にすると、1回タップがすぐに実行されます。",
+    "Author": "作者",
+    "Vibrate when an action runs": "動作の実行時に振動",
+    "Vibration strength": "振動の強さ",
+    "Light": "弱",
+    "Medium": "中",
+    "Strong": "強",
+    "Very strong": "最強"
+   }
+  },
+  {
+   "name": "한국어",
+   "code": "ko",
+   "strings": {
+    "Language": "언어",
+    "One tap": "한 번 탭",
+    "One tap: app or shortcut": "한 번 탭: 앱 또는 단축어",
+    "Two taps": "두 번 탭",
+    "Two taps: app or shortcut": "두 번 탭: 앱 또는 단축어",
+    "Long press": "길게 누르기",
+    "Long press: app or shortcut": "길게 누르기: 앱 또는 단축어",
+    "Time for the second tap (s)": "두 번째 탭 대기 시간(초)",
+    "Nothing": "없음",
+    "Flashlight": "손전등",
+    "Camera": "카메라",
+    "Silent mode": "무음 모드",
+    "Screenshot": "스크린샷",
+    "Lock": "잠금",
+    "App": "앱",
+    "Shortcut": "단축어",
+    "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.": "iPhone Duo의 상태 아이콘(Wi-Fi, 시계, 배터리)을 두 번째 동작 버튼으로 바꿉니다. 한 번 탭, 두 번 탭, 길게 누르기에 각각 원하는 동작을 지정할 수 있으며, 제어 센터는 열리지 않습니다. 길게 누르면 지정한 앱을 열 수 있습니다. 오른쪽 상단에서 쓸어내리면 제어 센터가 그대로 열립니다.",
+    "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once.": "‘앱’을 선택하면 홈 화면에 표시되는 이름(Safari)이나 번들 ID(com.google.ios.youtube)를 입력하세요. 일부만 입력해도 됩니다. ‘단축어’를 선택하면 단축어 이름을 입력하세요. 앱을 입력하기 전에는 길게 눌러도 동작하지 않습니다. ‘두 번 탭’을 ‘없음’으로 설정하면 한 번 탭이 바로 실행됩니다.",
+    "Author": "제작자",
+    "Vibrate when an action runs": "동작 실행 시 진동",
+    "Vibration strength": "진동 세기",
+    "Light": "약하게",
+    "Medium": "보통",
+    "Strong": "강하게",
+    "Very strong": "매우 강하게"
+   }
+  },
+  {
+   "name": "Español",
+   "code": "es",
+   "strings": {
+    "Language": "Idioma",
+    "One tap": "Un toque",
+    "One tap: app or shortcut": "Un toque: app o atajo",
+    "Two taps": "Dos toques",
+    "Two taps: app or shortcut": "Dos toques: app o atajo",
+    "Long press": "Mantener pulsado",
+    "Long press: app or shortcut": "Mantener pulsado: app o atajo",
+    "Time for the second tap (s)": "Espera del segundo toque (s)",
+    "Nothing": "Nada",
+    "Flashlight": "Linterna",
+    "Camera": "Cámara",
+    "Silent mode": "Modo silencio",
+    "Screenshot": "Captura de pantalla",
+    "Lock": "Bloquear",
+    "App": "App",
+    "Shortcut": "Atajo",
+    "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.": "Convierte los iconos de estado del iPhone Duo (Wi-Fi, reloj, batería) en un segundo botón Acción: un toque, dos toques y mantener pulsado hacen lo que elijas, en lugar de abrir el centro de control. Al mantener pulsado se puede abrir la app que quieras. Deslizar hacia abajo desde la esquina superior derecha sigue abriendo el centro de control.",
+    "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once.": "Para «App», escribe su nombre tal como aparece en la pantalla de inicio (Safari) o su ID de paquete (com.google.ios.youtube); basta con una parte. Para «Atajo», escribe su nombre. Mantener pulsado no hace nada hasta que indiques una app. Si eliges «Nada» para dos toques, un toque actúa al instante.",
+    "Author": "Autor",
+    "Vibrate when an action runs": "Vibrar al ejecutar una acción",
+    "Vibration strength": "Intensidad de la vibración",
+    "Light": "Suave",
+    "Medium": "Media",
+    "Strong": "Fuerte",
+    "Very strong": "Muy fuerte"
+   }
+  },
+  {
+   "name": "Français",
+   "code": "fr",
+   "strings": {
+    "Language": "Langue",
+    "One tap": "Un toucher",
+    "One tap: app or shortcut": "Un toucher : app ou raccourci",
+    "Two taps": "Deux touchers",
+    "Two taps: app or shortcut": "Deux touchers : app ou raccourci",
+    "Long press": "Appui long",
+    "Long press: app or shortcut": "Appui long : app ou raccourci",
+    "Time for the second tap (s)": "Délai du second toucher (s)",
+    "Nothing": "Rien",
+    "Flashlight": "Lampe torche",
+    "Camera": "Appareil photo",
+    "Silent mode": "Mode silencieux",
+    "Screenshot": "Capture d’écran",
+    "Lock": "Verrouiller",
+    "App": "App",
+    "Shortcut": "Raccourci",
+    "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.": "Transforme les icônes d’état de l’iPhone Duo (Wi-Fi, horloge, batterie) en un second bouton Action : un toucher, deux touchers et un appui long font ce que vous choisissez, au lieu d’ouvrir le centre de contrôle. Un appui long peut ouvrir l’app de votre choix. Balayer vers le bas depuis le coin supérieur droit ouvre toujours le centre de contrôle.",
+    "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once.": "Pour « App », saisissez son nom tel qu’affiché sur l’écran d’accueil (Safari) ou son identifiant de bundle (com.google.ios.youtube) ; une partie suffit. Pour « Raccourci », saisissez son nom. L’appui long ne fait rien tant qu’aucune app n’est indiquée. Avec « Rien » pour deux touchers, un toucher agit immédiatement.",
+    "Author": "Auteur",
+    "Vibrate when an action runs": "Vibrer lorsqu’une action s’exécute",
+    "Vibration strength": "Intensité de la vibration",
+    "Light": "Légère",
+    "Medium": "Moyenne",
+    "Strong": "Forte",
+    "Very strong": "Très forte"
+   }
+  },
+  {
+   "name": "Deutsch",
+   "code": "de",
+   "strings": {
+    "Language": "Sprache",
+    "One tap": "Einmal tippen",
+    "One tap: app or shortcut": "Einmal tippen: App oder Kurzbefehl",
+    "Two taps": "Zweimal tippen",
+    "Two taps: app or shortcut": "Zweimal tippen: App oder Kurzbefehl",
+    "Long press": "Gedrückt halten",
+    "Long press: app or shortcut": "Gedrückt halten: App oder Kurzbefehl",
+    "Time for the second tap (s)": "Wartezeit auf das zweite Tippen (s)",
+    "Nothing": "Nichts",
+    "Flashlight": "Taschenlampe",
+    "Camera": "Kamera",
+    "Silent mode": "Stummmodus",
+    "Screenshot": "Bildschirmfoto",
+    "Lock": "Sperren",
+    "App": "App",
+    "Shortcut": "Kurzbefehl",
+    "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.": "Macht die Statussymbole des iPhone Duo (WLAN, Uhr, Batterie) zu einer zweiten Aktionstaste: Einmal tippen, zweimal tippen und gedrückt halten lösen jeweils eine Aktion deiner Wahl aus, statt das Kontrollzentrum zu öffnen. Gedrückt halten kann eine App deiner Wahl öffnen. Streichen von der rechten oberen Ecke nach unten öffnet weiterhin das Kontrollzentrum.",
+    "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once.": "Gib für „App“ den Namen wie auf dem Home-Bildschirm (Safari) oder die Bundle-ID (com.google.ios.youtube) ein; ein Teil genügt. Gib für „Kurzbefehl“ dessen Namen ein. Gedrückt halten bewirkt nichts, solange keine App angegeben ist. Steht „Zweimal tippen“ auf „Nichts“, wirkt einmal Tippen sofort.",
+    "Author": "Autor",
+    "Vibrate when an action runs": "Vibrieren, wenn eine Aktion ausgeführt wird",
+    "Vibration strength": "Vibrationsstärke",
+    "Light": "Leicht",
+    "Medium": "Mittel",
+    "Strong": "Stark",
+    "Very strong": "Sehr stark"
+   }
+  },
+  {
+   "name": "Tiếng Việt",
+   "code": "vi",
+   "strings": {
+    "Language": "Ngôn ngữ",
+    "One tap": "Chạm một lần",
+    "One tap: app or shortcut": "Chạm một lần: ứng dụng hoặc phím tắt",
+    "Two taps": "Chạm hai lần",
+    "Two taps: app or shortcut": "Chạm hai lần: ứng dụng hoặc phím tắt",
+    "Long press": "Nhấn giữ",
+    "Long press: app or shortcut": "Nhấn giữ: ứng dụng hoặc phím tắt",
+    "Time for the second tap (s)": "Thời gian chờ lần chạm thứ hai (giây)",
+    "Nothing": "Không làm gì",
+    "Flashlight": "Đèn pin",
+    "Camera": "Camera",
+    "Silent mode": "Chế độ im lặng",
+    "Screenshot": "Chụp màn hình",
+    "Lock": "Khóa",
+    "App": "Ứng dụng",
+    "Shortcut": "Phím tắt",
+    "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.": "Biến các biểu tượng trạng thái của iPhone Duo (Wi-Fi, đồng hồ, pin) thành nút Tác vụ thứ hai: chạm một lần, chạm hai lần và nhấn giữ thực hiện tác vụ bạn chọn, thay vì mở Trung tâm điều khiển. Nhấn giữ có thể mở ứng dụng bạn chọn. Vuốt xuống từ góc trên bên phải vẫn mở Trung tâm điều khiển.",
+    "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once.": "Với “Ứng dụng”, hãy nhập tên như trên Màn hình chính (Safari) hoặc ID gói (com.google.ios.youtube); chỉ cần một phần. Với “Phím tắt”, hãy nhập tên của phím tắt. Nhấn giữ không có tác dụng cho đến khi bạn nhập ứng dụng. Nếu chọn “Không làm gì” cho chạm hai lần, chạm một lần sẽ có tác dụng ngay.",
+    "Author": "Tác giả",
+    "Vibrate when an action runs": "Rung khi thực hiện tác vụ",
+    "Vibration strength": "Độ mạnh của rung",
+    "Light": "Nhẹ",
+    "Medium": "Vừa",
+    "Strong": "Mạnh",
+    "Very strong": "Rất mạnh"
+   }
+  }
+ ]
+}
