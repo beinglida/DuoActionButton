@@ -1,0 +1,22 @@
+{
+  "id": "2nd-Duo",
+  "name": "2nd-Duo",
+  "version": "1.0",
+  "author": "beinglida, based on 2nd of jinsb",
+  "section": "iPhone Duo",
+  "only": "duo",
+  "description": "The date under the clock in the status bar of the iPhone Duo. Choose the formats, the sizes and the weight of both lines. From 2nd of jinsb: switch that one off before you use this.",
+  "prefs": [
+    {"key": "timeFormat", "title": "Time format", "kind": "text", "default": "HH:mm"},
+    {"key": "dateFormat", "title": "Date format", "kind": "text", "default": "E MM/dd/yyyy"},
+    {"key": "timeSize", "title": "Time size", "kind": "slider", "default": 9.5, "min": 6, "max": 24, "step": 0.5},
+    {"key": "dateSize", "title": "Date size", "kind": "slider", "default": 6.5, "min": 5, "max": 16, "step": 0.5},
+    {"key": "bold", "title": "Bold text", "kind": "switch", "default": true},
+    {"key": "timeWeight", "title": "Time weight", "kind": "choice", "default": "Semibold", "options": ["Regular", "Medium", "Semibold", "Bold"]},
+    {"kind": "link", "title": "GitHub: beinglida/jinsb-tweaks-Sheldon", "url": "https://github.com/beinglida/jinsb-tweaks-Sheldon"},
+    {"kind": "link", "title": "X: @dreamer_in_ca", "url": "https://x.com/dreamer_in_ca"},
+    {"kind": "link", "title": "Telegram: t.me/SDKShift", "url": "https://t.me/SDKShift"},
+    {"kind": "note", "title": "Formats use the Unicode date patterns: HH:mm, h:mm a, E MM/dd/yyyy, EEEE d MMM, ... \"Time weight\" counts when \"Bold text\" is off. Large sizes may not fit beside the other status icons."},
+    {"kind": "note", "older": true, "title": "Author: beinglida\nX: @dreamer_in_ca\nTelegram: t.me/SDKShift\nGitHub: beinglida/jinsb-tweaks-Sheldon\nBased on 2nd of jinsb"}
+  ]
+}

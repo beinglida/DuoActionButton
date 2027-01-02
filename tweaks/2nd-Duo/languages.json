@@ -1,0 +1,162 @@
+[
+ {
+  "name": "简体中文",
+  "code": "zh-Hans",
+  "strings": {
+   "Time format": "时间格式",
+   "Date format": "日期格式",
+   "Time size": "时间字号",
+   "Date size": "日期字号",
+   "Time weight": "时间字重",
+   "Regular": "常规",
+   "Medium": "中等",
+   "Semibold": "半粗",
+   "Bold": "粗体",
+   "The date under the clock in the status bar of the iPhone Duo. Choose the formats, the sizes and the weight of both lines. From 2nd of jinsb: switch that one off before you use this.": "在 iPhone Duo 状态栏的时钟下面显示日期。两行的格式、字号和粗细都可以调整。来自 jinsb 的 2nd：使用前请先关闭原来的 2nd。",
+   "Formats use the Unicode date patterns: HH:mm, h:mm a, E MM/dd/yyyy, EEEE d MMM, ... \"Time weight\" counts when \"Bold text\" is off. Large sizes may not fit beside the other status icons.": "格式使用 Unicode 日期模式：HH:mm、h:mm a、E MM/dd/yyyy、EEEE d MMM 等。关闭“粗体文字”后，“时间字重”才起作用。字号太大时，可能会和其他状态图标挤在一起。",
+   "Language": "语言",
+   "Author": "作者",
+   "Bold text": "粗体文字"
+  }
+ },
+ {
+  "name": "繁體中文",
+  "code": "zh-Hant",
+  "strings": {
+   "Time format": "時間格式",
+   "Date format": "日期格式",
+   "Time size": "時間字級",
+   "Date size": "日期字級",
+   "Time weight": "時間字重",
+   "Regular": "標準",
+   "Medium": "中等",
+   "Semibold": "半粗",
+   "Bold": "粗體",
+   "The date under the clock in the status bar of the iPhone Duo. Choose the formats, the sizes and the weight of both lines. From 2nd of jinsb: switch that one off before you use this.": "在 iPhone Duo 狀態列的時鐘下方顯示日期。兩行的格式、字級和粗細都可以調整。來自 jinsb 的 2nd：使用前請先關閉原來的 2nd。",
+   "Formats use the Unicode date patterns: HH:mm, h:mm a, E MM/dd/yyyy, EEEE d MMM, ... \"Time weight\" counts when \"Bold text\" is off. Large sizes may not fit beside the other status icons.": "格式使用 Unicode 日期模式：HH:mm、h:mm a、E MM/dd/yyyy、EEEE d MMM 等。關閉「粗體文字」後，「時間字重」才有作用。字級太大時，可能會和其他狀態圖示擠在一起。",
+   "Language": "語言",
+   "Author": "作者",
+   "Bold text": "粗體文字"
+  }
+ },
+ {
+  "name": "日本語",
+  "code": "ja",
+  "strings": {
+   "Time format": "時刻の書式",
+   "Date format": "日付の書式",
+   "Time size": "時刻の文字サイズ",
+   "Date size": "日付の文字サイズ",
+   "Time weight": "時刻の太さ",
+   "Regular": "標準",
+   "Medium": "中",
+   "Semibold": "やや太字",
+   "Bold": "太字",
+   "The date under the clock in the status bar of the iPhone Duo. Choose the formats, the sizes and the weight of both lines. From 2nd of jinsb: switch that one off before you use this.": "iPhone Duoのステータスバーで、時計の下に日付を表示します。2行の書式、サイズ、太さを選べます。jinsbの2ndがもとになっています。使う前に元の2ndをオフにしてください。",
+   "Formats use the Unicode date patterns: HH:mm, h:mm a, E MM/dd/yyyy, EEEE d MMM, ... \"Time weight\" counts when \"Bold text\" is off. Large sizes may not fit beside the other status icons.": "書式にはUnicodeの日付パターンを使います：HH:mm、h:mm a、E MM/dd/yyyy、EEEE d MMMなど。「時刻の太さ」は「太字」がオフのときに有効です。サイズが大きすぎると、ほかのステータスアイコンの横に収まらないことがあります。",
+   "Language": "言語",
+   "Author": "作者",
+   "Bold text": "太字"
+  }
+ },
+ {
+  "name": "한국어",
+  "code": "ko",
+  "strings": {
+   "Time format": "시간 형식",
+   "Date format": "날짜 형식",
+   "Time size": "시간 글자 크기",
+   "Date size": "날짜 글자 크기",
+   "Time weight": "시간 글자 두께",
+   "Regular": "보통",
+   "Medium": "중간",
+   "Semibold": "약간 굵게",
+   "Bold": "굵게",
+   "The date under the clock in the status bar of the iPhone Duo. Choose the formats, the sizes and the weight of both lines. From 2nd of jinsb: switch that one off before you use this.": "iPhone Duo의 상태 막대에서 시계 아래에 날짜를 표시합니다. 두 줄의 형식, 크기, 두께를 선택할 수 있습니다. jinsb의 2nd를 바탕으로 합니다. 사용하기 전에 기존 2nd를 끄세요.",
+   "Formats use the Unicode date patterns: HH:mm, h:mm a, E MM/dd/yyyy, EEEE d MMM, ... \"Time weight\" counts when \"Bold text\" is off. Large sizes may not fit beside the other status icons.": "형식은 유니코드 날짜 패턴을 사용합니다: HH:mm, h:mm a, E MM/dd/yyyy, EEEE d MMM 등. ‘시간 글자 두께’는 ‘굵은 글자’가 꺼져 있을 때 적용됩니다. 글자가 너무 크면 다른 상태 아이콘 옆에 맞지 않을 수 있습니다.",
+   "Language": "언어",
+   "Author": "제작자",
+   "Bold text": "굵은 글자"
+  }
+ },
+ {
+  "name": "Español",
+  "code": "es",
+  "strings": {
+   "Time format": "Formato de la hora",
+   "Date format": "Formato de la fecha",
+   "Time size": "Tamaño de la hora",
+   "Date size": "Tamaño de la fecha",
+   "Time weight": "Grosor de la hora",
+   "Regular": "Normal",
+   "Medium": "Medio",
+   "Semibold": "Seminegrita",
+   "Bold": "Negrita",
+   "The date under the clock in the status bar of the iPhone Duo. Choose the formats, the sizes and the weight of both lines. From 2nd of jinsb: switch that one off before you use this.": "La fecha debajo del reloj en la barra de estado del iPhone Duo. Elige el formato, el tamaño y el grosor de las dos líneas. Basado en 2nd de jinsb: desactívalo antes de usar este.",
+   "Formats use the Unicode date patterns: HH:mm, h:mm a, E MM/dd/yyyy, EEEE d MMM, ... \"Time weight\" counts when \"Bold text\" is off. Large sizes may not fit beside the other status icons.": "Los formatos usan los patrones de fecha de Unicode: HH:mm, h:mm a, E MM/dd/yyyy, EEEE d MMM, etc. «Grosor de la hora» se aplica cuando «Texto en negrita» está desactivado. Si el tamaño es grande, puede que no quepa junto a los demás iconos de estado.",
+   "Language": "Idioma",
+   "Author": "Autor",
+   "Bold text": "Texto en negrita"
+  }
+ },
+ {
+  "name": "Français",
+  "code": "fr",
+  "strings": {
+   "Time format": "Format de l’heure",
+   "Date format": "Format de la date",
+   "Time size": "Taille de l’heure",
+   "Date size": "Taille de la date",
+   "Time weight": "Graisse de l’heure",
+   "Regular": "Normale",
+   "Medium": "Moyenne",
+   "Semibold": "Demi-grasse",
+   "Bold": "Grasse",
+   "The date under the clock in the status bar of the iPhone Duo. Choose the formats, the sizes and the weight of both lines. From 2nd of jinsb: switch that one off before you use this.": "La date sous l’horloge dans la barre d’état de l’iPhone Duo. Choisissez le format, la taille et la graisse des deux lignes. Basé sur 2nd de jinsb : désactivez-le avant d’utiliser celui-ci.",
+   "Formats use the Unicode date patterns: HH:mm, h:mm a, E MM/dd/yyyy, EEEE d MMM, ... \"Time weight\" counts when \"Bold text\" is off. Large sizes may not fit beside the other status icons.": "Les formats utilisent les modèles de date Unicode : HH:mm, h:mm a, E MM/dd/yyyy, EEEE d MMM, etc. « Graisse de l’heure » s’applique quand « Texte en gras » est désactivé. Une grande taille peut ne pas tenir à côté des autres icônes d’état.",
+   "Language": "Langue",
+   "Author": "Auteur",
+   "Bold text": "Texte en gras"
+  }
+ },
+ {
+  "name": "Deutsch",
+  "code": "de",
+  "strings": {
+   "Time format": "Zeitformat",
+   "Date format": "Datumsformat",
+   "Time size": "Größe der Uhrzeit",
+   "Date size": "Größe des Datums",
+   "Time weight": "Schriftstärke der Uhrzeit",
+   "Regular": "Normal",
+   "Medium": "Mittel",
+   "Semibold": "Halbfett",
+   "Bold": "Fett",
+   "The date under the clock in the status bar of the iPhone Duo. Choose the formats, the sizes and the weight of both lines. From 2nd of jinsb: switch that one off before you use this.": "Das Datum unter der Uhr in der Statusleiste des iPhone Duo. Format, Größe und Schriftstärke beider Zeilen sind wählbar. Basiert auf 2nd von jinsb: Schalte dieses vorher aus.",
+   "Formats use the Unicode date patterns: HH:mm, h:mm a, E MM/dd/yyyy, EEEE d MMM, ... \"Time weight\" counts when \"Bold text\" is off. Large sizes may not fit beside the other status icons.": "Die Formate verwenden die Unicode-Datumsmuster: HH:mm, h:mm a, E MM/dd/yyyy, EEEE d MMM usw. „Schriftstärke der Uhrzeit“ gilt, wenn „Fetter Text“ aus ist. Große Schrift passt möglicherweise nicht neben die anderen Statussymbole.",
+   "Language": "Sprache",
+   "Author": "Autor",
+   "Bold text": "Fetter Text"
+  }
+ },
+ {
+  "name": "Tiếng Việt",
+  "code": "vi",
+  "strings": {
+   "Time format": "Định dạng giờ",
+   "Date format": "Định dạng ngày",
+   "Time size": "Cỡ chữ của giờ",
+   "Date size": "Cỡ chữ của ngày",
+   "Time weight": "Độ đậm của giờ",
+   "Regular": "Thường",
+   "Medium": "Vừa",
+   "Semibold": "Hơi đậm",
+   "Bold": "Đậm",
+   "The date under the clock in the status bar of the iPhone Duo. Choose the formats, the sizes and the weight of both lines. From 2nd of jinsb: switch that one off before you use this.": "Hiển thị ngày bên dưới đồng hồ trên thanh trạng thái của iPhone Duo. Bạn có thể chọn định dạng, cỡ chữ và độ đậm của cả hai dòng. Dựa trên 2nd của jinsb: hãy tắt 2nd đó trước khi dùng.",
+   "Formats use the Unicode date patterns: HH:mm, h:mm a, E MM/dd/yyyy, EEEE d MMM, ... \"Time weight\" counts when \"Bold text\" is off. Large sizes may not fit beside the other status icons.": "Định dạng dùng các mẫu ngày Unicode: HH:mm, h:mm a, E MM/dd/yyyy, EEEE d MMM, v.v. “Độ đậm của giờ” có tác dụng khi “Chữ đậm” tắt. Cỡ chữ lớn có thể không vừa bên cạnh các biểu tượng trạng thái khác.",
+   "Language": "Ngôn ngữ",
+   "Author": "Tác giả",
+   "Bold text": "Chữ đậm"
+  }
+ }
+]

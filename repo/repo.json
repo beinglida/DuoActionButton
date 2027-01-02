@@ -1,7 +1,19 @@
 {
  "name": "beinglida",
- "description": "Tweaks for the iPhone Duo: DuoActionButton and Nethud-Duo.",
+ "description": "Tweaks for the iPhone Duo: DuoActionButton, Nethud-Duo and 2nd-Duo.",
  "packages": [
+  {
+   "id": "2nd-Duo",
+   "name": "2nd-Duo",
+   "version": "1.0",
+   "author": "beinglida, based on 2nd of jinsb",
+   "description": "The date under the clock in the status bar of the iPhone Duo. Choose the formats, the sizes and the weight of both lines. From 2nd of jinsb: switch that one off before you use this.",
+   "section": "iPhone Duo",
+   "only": "duo",
+   "file": "packages/2nd-Duo-1.0.json",
+   "sha256": "527b31327c8f5c7a391d3dbf2a77d053cf18df9bd26ee3be86f3a2abcc1db594",
+   "icon": "icons/2nd-Duo.png"
+  },
   {
    "id": "DuoActionButton",
    "name": "DuoActionButton",
