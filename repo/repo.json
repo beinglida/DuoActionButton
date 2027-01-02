@@ -66,13 +66,13 @@
   {
    "id": "Translate-Duo",
    "name": "Translate-Duo",
-   "version": "0.4.1",
+   "version": "0.5",
    "author": "beinglida",
    "description": "Translates what is on the screen, in its place, without leaving the app. Open it with the action \"Translate screen\" of CamControl-Duo. Apple's translation on this iPhone comes first; what it cannot do goes to Google, if you allow that. Shows the original and the translation side by side too. A version for trying.",
    "section": "iPhone Duo",
    "only": "duo",
-   "file": "packages/Translate-Duo-0.4.1.json",
-   "sha256": "0f3099bfba1a30bf26f53e1156facf250e544b541b87fd9fdf6f2f599a2bb011",
+   "file": "packages/Translate-Duo-0.5.json",
+   "sha256": "c217b50bed4dbd9e2d0cf771b2d2d76e20a47ba2baebe827604065ee99c6f2bb",
    "icon": "icons/Translate-Duo.png"
   }
  ],

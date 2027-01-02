@@ -23,8 +23,8 @@
    "Only Google": "仅 Google",
    "Apple: download the languages first, in the Translate app, both the one you read and the one you want. jinsb-Duo has to go on in the background after Inject: it does the work.": "Apple：请先在“翻译”App 中下载语言，原文和译文的语言都要下载。注入后 jinsb-Duo 需要留在后台，翻译由它完成。",
    "Google: the picture of the screen stays on the iPhone, but the text that Apple could not translate goes to Google (translate.googleapis.com). Choose \"Only Apple\" and nothing is sent. The address is not an official service of Google for apps: it can stop working, or refuse too many requests.": "Google：屏幕截图只留在 iPhone 上，但 Apple 没能翻译的文字会发送给 Google（translate.googleapis.com）。选“仅 Apple”则不会发送任何内容。这不是 Google 面向 App 的正式服务，可能失效，也可能在请求过多时拒绝。",
-   "In the settings of CamControl-Duo give \"Translate screen\" to one press, two presses or a long press. The cross, or the button again, closes it. Two fingers make the picture larger, or smaller: then it is a card that you can move with one finger, and the app beside it can be used. Two taps make it whole again. \"Original\" shows what was there before; \"Both\" shows the two pictures side by side.": "在 CamControl-Duo 的设置里，把“翻译屏幕”分配给按一下、按两下或长按。点 ✕ 或再按一次按钮即可关闭。双指可放大画面；缩小则变成悬浮卡片，单指可拖动，旁边的 App 可以照常使用；双击恢复全屏。“原文”查看翻译前的画面，“对照”并排显示两张图。",
-   "Glass under the buttons: how opaque (%)": "按钮毛玻璃的不透明度（%）"
+   "Glass under the buttons: how opaque (%)": "按钮毛玻璃的不透明度（%）",
+   "In the settings of CamControl-Duo give \"Translate screen\" to one press, two presses or a long press. The cross, or the button again, closes it. Two fingers make the picture larger, or smaller: then it is a card that you can move with one finger, and the app beside it can be used. Two taps make it whole again. \"Original\" shows what was there before; \"Both\" shows the two pictures side by side. Slide a finger along the buttons to make the glass under them clearer or denser at once.": "在 CamControl-Duo 的设置里，把“翻译屏幕”分配给按一下、按两下或长按。点 ✕ 或再按一次按钮即可关闭。双指可放大画面；缩小则变成悬浮卡片，单指可拖动，旁边的 App 可以照常使用；双击恢复全屏。“原文”查看翻译前的画面，“对照”并排显示两张图。在底部按钮上左右滑动，可以立即调节毛玻璃的透明度。"
   }
  }
 ]

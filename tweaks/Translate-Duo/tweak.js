@@ -185,7 +185,7 @@ function label(p) {
 let window = null, stage = null, page = null, still = null, over = null, glow = null, status = null, spin = null, cross = null, buttons = [], by = null, glass = null, both = null, sheet = null, size = [0, 0], turned = 1, turn = 0, result = [], page_ = [], used = new Set();
 let at = null, grip = null, ink = [255, 255, 255];        // at: { k: how large, x, y: where its middle is }; grip: while fingers are on it
 const color = name => cls("UIColor")[name](), LEAST = 210, MOST = 4;
-function close() { turn++; result = []; page_ = []; used = new Set(); pixels = null; grip = null; if (asking) { asking = null; safe("files", () => { drop(REQUEST); drop(ANSWER); }); } if (!window) return; const w = window; window = stage = page = still = over = glow = status = spin = cross = by = glass = both = sheet = null; buttons = []; w.setHidden_(true); w.setWindowScene_(null); }
+function close() { turn++; result = []; page_ = []; used = new Set(); pixels = null; grip = null; held = null; if (asking) { asking = null; safe("files", () => { drop(REQUEST); drop(ANSWER); }); } if (!window) return; const w = window; window = stage = page = still = over = glow = status = spin = cross = by = glass = both = sheet = null; buttons = []; w.setHidden_(true); w.setWindowScene_(null); }
 // A rectangle of the interface as a frame of the upright display (as in ClipLog-Duo)
 function fixed([x, y, w, h], s, o) {
   const dx = x + w / 2 - s[0] / 2, dy = y + h / 2 - s[1] / 2, side = o >= 3, [cx, cy] = o === 2 ? [-dx, -dy] : o === 3 ? [-dy, dx] : o === 4 ? [dy, -dx] : [dx, dy], [W, H] = side ? [s[1], s[0]] : s, [a, b] = side ? [h, w] : [w, h];
@@ -214,19 +214,32 @@ const shade = () => luma(ink) > 128 ? [0, 0, 0] : [255, 255, 255];
 function paint(l) { l.setTextColor_(ui(ink)); l.setShadowColor_(ui(shade(), 0.55)); l.setShadowOffset_([0, 0.7]); }
 function button(title, selector) {
   const b = cls("UIButton").buttonWithType_(0), l = b.titleLabel(); l.setFont_(cls("UIFont").boldSystemFontOfSize_(13)); l.setAdjustsFontSizeToFitWidth_(true); l.setMinimumScaleFactor_(0.6); l.setShadowOffset_([0, 0.7]); b.setTitle_forState_(title, 0); b.setTitleColor_forState_(ui(ink), 0); b.setTitleShadowColor_forState_(ui(shade(), 0.55), 0);
-  b.addTarget_action_forControlEvents_(stage, selector, 64); stage.addSubview_(b); return b;
+  b.addTarget_action_forControlEvents_(stage, selector, 64); stage.addSubview_(b); slides(b); return b;
 }
 function chrome(x, y, w, h, small) {             // at the edges of the display, or of the card
   const tall = small || both ? 32 : 42, each = Math.min(66, (w - 64) / 3), wide = each * 3 + 36 + 16, left = x + w / 2 - wide / 2, from = left + 8, up = y + h - tall - 6; if (glass) { glass.setFrame_([left, up, wide, tall]); glass.layer().setCornerRadius_(tall / 2); }
   buttons.forEach((b, i) => b.setFrame_([from + i * each, up + 1, each, 30])); if (cross) cross.setFrame_([from + each * 3, up + 1, 36, 30]);
   if (by) { by.setFrame_([from, up + 28, wide - 16, 11]); by.setHidden_(small || !!both); } if (status) status.setFrame_([from + 26, up + (tall - 30) / 2, each * 3 - 26, 30]); if (spin) spin.setFrame_([from + 2, up + (tall - 20) / 2, 20, 20]);
 }
-// The glass under the buttons: what is behind it is blurred, and over that lies a light or dark tint, as strong as the setting says.
-const tint = () => { const n = Number(pref("glass")); return Math.min(100, Math.max(0, pref("glass") === null || !Number.isFinite(n) ? 40 : n)) / 100; };
-function pane() {
-  const E = cls("UIBlurEffect"), v = cls("UIVisualEffectView").alloc().initWithEffect_(safe("blur", () => E.effectWithBlurRadius_(16)) || E.effectWithStyle_(6)); v.setClipsToBounds_(true); return v;       // (a blur without a colour of its own; else the thinnest material of iOS)
+// The glass under the buttons: what is behind it is blurred, and over that lies a light or dark tint. How much of both: the setting, or what
+// a finger that slides along the buttons chose since (kept in a file: jinsb passes a setting on only after an Inject). The later one counts.
+const setting = () => { const v = pref("glass"), n = Number(v); return v === null || !Number.isFinite(n) ? 40 : Math.min(100, Math.max(0, n)); }, GLASS = folder + "/glass.json";
+let slid = safe("glass", () => { const d = folder && cls("NSData").dataWithContentsOfFile_(GLASS), v = d && JSON.parse(String(cls("NSString").alloc().initWithData_encoding_(d, 4))); return v && v.value >= 0 && v.value <= 100 ? v : null; }) || null;
+const opaque = () => slid && slid.base === setting() ? slid.value : setting();
+let radius = -1;
+function pane() { radius = -1; const v = cls("UIVisualEffectView").alloc().initWithEffect_(null); v.setClipsToBounds_(true); return v; }
+function stain() {
+  if (!glass) return; const t = opaque() / 100, r = Math.round(3 + 17 * Math.min(1, t * 2)), E = cls("UIBlurEffect");
+  if (r !== radius) { radius = r; glass.setEffect_(safe("blur", () => E.effectWithBlurRadius_(r)) || E.effectWithStyle_(6)); }       // (a blur without a colour of its own; else the thinnest material of iOS)
+  glass.contentView().setBackgroundColor_(ui(luma(ink) > 128 ? [82, 82, 92] : [250, 250, 252], t)); safe("rim", () => { const c = ui(ink, 0.1 + 0.25 * t), l = glass.layer(); l.setBorderWidth_(0.5); l.setBorderColor_(c.CGColor()); });
 }
-function stain() { if (!glass) return; glass.contentView().setBackgroundColor_(ui(luma(ink) > 128 ? [58, 58, 64] : [250, 250, 252], tint())); safe("rim", () => { const c = ui(ink, 0.18), l = glass.layer(); l.setBorderWidth_(0.5); l.setBorderColor_(c.CGColor()); }); }
+let held = null;
+function along(g) {                              // a finger slides along the buttons: to the right the glass gets denser. The number shows in the middle
+  const state = Number(g.state()), x = Number(g.translationInView_(stage)[0]); if (state === 1) { held = opaque(); return; } if (held === null) return;
+  if (state === 2) { const value = Math.round(Math.min(100, Math.max(0, held + x / 1.8))); slid = { value, base: setting() }; stain(); if (buttons.length) name(1, value + " %"); return; }
+  held = null; if (buttons.length) name(1, both ? 10 : 9); if (slid && folder) bytesOf(JSON.stringify(slid)).writeToFile_atomically_(GLASS, true);
+}
+function slides(v) { const g = cls("UIPanGestureRecognizer").alloc().initWithTarget_action_(stage, "td_glass:"); g.setMaximumNumberOfTouches_(1); v.addGestureRecognizer_(g); }
 function shine(s) {                              // a soft light around the screen while this is open
   const v = cls("UIView").alloc().initWithFrame_([0, 0, ...s]), D = 16, [W, H] = s; v.setUserInteractionEnabled_(false);
   for (const [frame, from, to, c] of [[[0, 0, D, H], [0, 0.5], [1, 0.5], [70, 130, 255]], [[W - D, 0, D, H], [1, 0.5], [0, 0.5], [255, 150, 90]], [[0, 0, W, D], [0.5, 0], [0.5, 1], [150, 110, 255]], [[0, H - D, W, D], [0.5, 1], [0.5, 0], [70, 200, 190]]]) {
@@ -240,8 +253,8 @@ function open(scene, shot, s, o) {
   still = cls("UIImageView").alloc().initWithFrame_([0, 0, ...s]); still.setImage_(shot.image); page.addSubview_(still); over = cls("UIView").alloc().initWithFrame_([0, 0, ...s]); page.addSubview_(over);
   const pinch = cls("UIPinchGestureRecognizer").alloc().initWithTarget_action_(stage, "td_pinch:"), pan = cls("UIPanGestureRecognizer").alloc().initWithTarget_action_(stage, "td_pan:"), twice = cls("UITapGestureRecognizer").alloc().initWithTarget_action_(stage, "td_whole:"); pan.setMaximumNumberOfTouches_(1); twice.setNumberOfTapsRequired_(2); for (const g of [pinch, pan, twice]) page.addGestureRecognizer_(g);
   glow = safe("light", () => shine(s)) || null; if (glow) stage.addSubview_(glow);
-  glass = pane(); stage.addSubview_(glass); stain();
-  cross = cls("UIButton").buttonWithType_(0); cross.setTintColor_(ui(ink)); cross.setImage_forState_(cls("UIImage").systemImageNamed_withConfiguration_("xmark", cls("UIImageSymbolConfiguration").configurationWithPointSize_weight_(12, 7)), 0); cross.setAccessibilityLabel_(word(17)); cross.addTarget_action_forControlEvents_(stage, "td_close:", 64); stage.addSubview_(cross);
+  glass = pane(); stage.addSubview_(glass); stain(); slides(glass);
+  cross = cls("UIButton").buttonWithType_(0); cross.setTintColor_(ui(ink)); cross.setImage_forState_(cls("UIImage").systemImageNamed_withConfiguration_("xmark", cls("UIImageSymbolConfiguration").configurationWithPointSize_weight_(12, 7)), 0); cross.setAccessibilityLabel_(word(17)); cross.addTarget_action_forControlEvents_(stage, "td_close:", 64); stage.addSubview_(cross); slides(cross);
   spin = cls("UIActivityIndicatorView").alloc().initWithActivityIndicatorStyle_(100); spin.setColor_(ui(ink)); spin.startAnimating(); stage.addSubview_(spin);
   status = cls("UILabel").alloc().initWithFrame_([0, 0, 300, 30]); status.setFont_(cls("UIFont").boldSystemFontOfSize_(14)); status.setTextAlignment_(1); status.setAdjustsFontSizeToFitWidth_(true); paint(status); status.setText_(word(0)); stage.addSubview_(status);
   lay(); window.setHidden_(false);
@@ -254,7 +267,7 @@ function finished() {
 }
 
 // ---- both pictures, side by side ---- two fingers make them larger
-const GAP = 12, name = (i, n) => buttons[i].setTitle_forState_(word(n), 0);
+const GAP = 12, name = (i, n) => buttons[i].setTitle_forState_(typeof n === "number" ? word(n) : n, 0);
 // Draws layers into a picture. iOS calls the function at once, while the message is still on its way.
 function drawn(w, h, layers) { return cls("UIGraphicsImageRenderer").alloc().initWithSize_([w, h]).imageWithActions_(callback(() => { const at = new Address(C("UIGraphicsGetCurrentContext")); for (const l of layers) l.renderInContext_(at); })); }
 function compare() {
@@ -299,6 +312,7 @@ const Stage = newClass("TranslateDuoStage", "UIView", {
   "td_both:": ["v24@0:8@16", () => { if (buttons.length) safe("both", compare); }],
   "td_pinch:": ["v24@0:8@16", (self, orig, g) => { if (window) safe("pinch", () => fingers(g, true)); }],
   "td_pan:": ["v24@0:8@16", (self, orig, g) => { if (window) safe("pan", () => fingers(g, false)); }],
+  "td_glass:": ["v24@0:8@16", (self, orig, g) => { if (window) safe("glass", () => along(g)); }],
   "td_whole:": ["v24@0:8@16", () => { if (!window || both) return; at = { k: 1, x: size[0] / 2, y: size[1] / 2 }; settle(); }],
   "viewForZoomingInScrollView:": ["@24@0:8@16", () => sheet],
 });
