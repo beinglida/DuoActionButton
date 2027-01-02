@@ -44,7 +44,22 @@ function sceneNow() {
   const all = items(app().connectedScenes().allObjects()).filter(s => s.isKindOfClass_(cls("UIWindowScene"))); return all.find(s => s.activationState() === 0) || all[0] || null;
 }
 function orientation() { let o = 1; try { o = Number(app().activeInterfaceOrientation()); } catch (e) { } return o >= 1 && o <= 4 ? o : 1; }
-const locked = () => { try { return !!cls("SBLockScreenManager").sharedInstanceForMainDisplay().isUILocked(); } catch (e) { return false; } };
+// What iOS tells every process about the whole phone: 1, 0, or null when it cannot be read. (The iPhone Duo has two displays, and the objects
+// of SpringBoard "for the main display" know the outer one alone: after a respring that one stays locked while the phone is used open.)
+const tokens = {};
+function told_(name) {
+  try {
+    const T = __jinsb.tools, room = C_("calloc", 2n, 8n); try {
+      if (tokens[name] === undefined) {
+        tokens[name] = null; for (let i = 0; i < 3 && !tokens[name]; i++) { if (C_("notify_register_check", T.mem(name), room) & 0xffffffffn) return null;       // (a token of 0 cannot be passed on: another one)
+          const t = String(T.wrap(T.nativeAt(T.mo(T.CLASS("NSData"), "dataWithBytes:length:", room, 3n).p)).base64EncodedStringWithOptions_(0)), n = [...t].map(c => "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".indexOf(c)), v = n[0] << 18 | n[1] << 12 | n[2] << 6 | n[3]; tokens[name] = v >> 16 | v & 0xff00 | (v & 255) << 16; }
+      }
+      if (!tokens[name]) return null; C_("memset", room, 0n, 16n); if (C_("notify_get_state", BigInt(tokens[name]), room) & 0xffffffffn) return null; return C_("memcmp", room, room + 8n, 8n) & 0xffffffffn ? 1 : 0;
+    } finally { C_("free", room); }
+  } catch (e) { return null; }
+}
+const C_ = (...a) => __jinsb.tools.C(...a), LOCK = "com.apple.springboard.lockstate", LIT = "com.apple.iokit.hid.displayStatus";
+const locked = () => { let outer = false; try { outer = !!cls("SBLockScreenManager").sharedInstanceForMainDisplay().isUILocked(); } catch (e) { } if (!outer) return false; const lock = told_(LOCK); return lock === null ? !front() : lock === 1; };
 const front = () => { try { const a = app()._accessibilityFrontMostApplication(); return a ? String(a.bundleIdentifier()) : ""; } catch (e) { return ""; } };
 
 // ---- 1. the picture ----

@@ -30,13 +30,13 @@
   {
    "id": "CamControl-Duo",
    "name": "CamControl-Duo",
-   "version": "0.9",
+   "version": "0.9.1",
    "author": "beinglida",
    "description": "Camera Control of the iPhone Duo, your way: one press, two presses and a long press each do what you choose, and a light press with a slide sets the brightness of the display. A version for trying.",
    "section": "iPhone Duo",
    "only": "duo",
-   "file": "packages/CamControl-Duo-0.9.json",
-   "sha256": "e4903224729b562db507763e463acf7ea7491761e79609fa7e3168dae80d5705",
+   "file": "packages/CamControl-Duo-0.9.1.json",
+   "sha256": "6c08982e5835d45d8a3507fd478445fbca508b13674a0c149a55f2a8f9675272",
    "icon": "icons/CamControl-Duo.png"
   },
   {
@@ -66,13 +66,13 @@
   {
    "id": "Translate-Duo",
    "name": "Translate-Duo",
-   "version": "0.4",
+   "version": "0.4.1",
    "author": "beinglida",
    "description": "Translates what is on the screen, in its place, without leaving the app. Open it with the action \"Translate screen\" of CamControl-Duo. Apple's translation on this iPhone comes first; what it cannot do goes to Google, if you allow that. Shows the original and the translation side by side too. A version for trying.",
    "section": "iPhone Duo",
    "only": "duo",
-   "file": "packages/Translate-Duo-0.4.json",
-   "sha256": "aa014f66616760cd8f5fb10fc75e37b844b1fff5c7da88a7670b90dca65fe309",
+   "file": "packages/Translate-Duo-0.4.1.json",
+   "sha256": "0f3099bfba1a30bf26f53e1156facf250e544b541b87fd9fdf6f2f599a2bb011",
    "icon": "icons/Translate-Duo.png"
   }
  ],

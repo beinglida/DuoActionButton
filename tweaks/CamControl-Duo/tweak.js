@@ -23,11 +23,31 @@ function whose() { const now = wanted(app().captureHardwareButton()) || null; if
 
 // ---- the button feels a finger while the display is on ----
 let asked = null;
-// (the iPhone Duo has two displays, and this asks for the main one: so it counts as off only when the phone is locked too)
-const displayOn = () => { try { return !!cls("SBBacklightController").sharedInstanceForMainDisplay().screenIsOn() || !cls("SBLockScreenManager").sharedInstanceForMainDisplay().isUILocked(); } catch (e) { return true; } };
+// What iOS tells every process about the whole phone: 1, 0, or null when it cannot be read. (The iPhone Duo has two displays, and the objects
+// of SpringBoard "for the main display" know the outer one alone: after a respring that one stays locked while the phone is used open.)
+const tokens = {};
+function told_(name) {
+  try {
+    const T = __jinsb.tools, room = C_("calloc", 2n, 8n); try {
+      if (tokens[name] === undefined) {
+        tokens[name] = null; for (let i = 0; i < 3 && !tokens[name]; i++) { if (C_("notify_register_check", T.mem(name), room) & 0xffffffffn) return null;       // (a token of 0 cannot be passed on: another one)
+          const t = String(T.wrap(T.nativeAt(T.mo(T.CLASS("NSData"), "dataWithBytes:length:", room, 3n).p)).base64EncodedStringWithOptions_(0)), n = [...t].map(c => "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".indexOf(c)), v = n[0] << 18 | n[1] << 12 | n[2] << 6 | n[3]; tokens[name] = v >> 16 | v & 0xff00 | (v & 255) << 16; }
+      }
+      if (!tokens[name]) return null; C_("memset", room, 0n, 16n); if (C_("notify_get_state", BigInt(tokens[name]), room) & 0xffffffffn) return null; return C_("memcmp", room, room + 8n, 8n) & 0xffffffffn ? 1 : 0;
+    } finally { C_("free", room); }
+  } catch (e) { return null; }
+}
+const C_ = (...a) => __jinsb.tools.C(...a), LOCK = "com.apple.springboard.lockstate", LIT = "com.apple.iokit.hid.displayStatus";
+// On is: one of the displays is lit, or the phone is not locked. The word of the lock counts only once it has said "locked": where it is not kept it is always 0.
+let lockSeen = false, evidence = "";
+function displayOn() {
+  const ask = fn => { try { return fn() ? 1 : 0; } catch (e) { return null; } }, outer = ask(() => cls("SBBacklightController").sharedInstanceForMainDisplay().screenIsOn()), locked = ask(() => cls("SBLockScreenManager").sharedInstanceForMainDisplay().isUILocked()), lit = told_(LIT), lock = told_(LOCK); if (lock === 1) lockSeen = true;
+  const front = lit === null ? ask(() => app()._accessibilityFrontMostApplication()) : null, on = outer === 1 || locked === 0 || lit === 1 || lock === 0 && lockSeen || front === 1 || outer === null && locked === null && lit === null;
+  evidence = "outer display lit " + outer + ", outer locked " + locked + ", any lit " + lit + ", phone locked " + lock + (front === null ? "" : ", app in front " + front); return on;
+}
 function feel(on) {
   if (on === !!asked) return;
-  if (!on) { const a = asked; asked = null; a.invalidate(); log("the button rests"); return; }
+  if (!on) { const a = asked; asked = null; a.invalidate(); log("the button rests" + (taken || pref("slide") === false ? "" : " (" + evidence + ")")); return; }
   const button = app().captureHardwareButton(); if (!button) throw new Error("no Camera Control on this device"); asked = button.requestActiveScanningModeForReason_("CamControl-Duo"); log("the button feels: " + !!asked);
 }
 
@@ -173,7 +193,7 @@ function released(time) {
 let kept = false;
 const downs = hook(B, DOWN, (self, orig, time, byAccessibility) => {
   if (own) return orig(); kept = Date.now() - slipAt < 300; if (kept) { log("a full press in the middle of a slide: left out"); return; }
-  const why = byAccessibility ? "accessibility" : asInIOS() ? "all as in iOS" : !displayOn() ? "the display is off" : wanted(self); passing = !!why; log("pressed" + (why ? ", passed on to iOS: " + why : "")); if (passing) { waiting = null; press = null; orig(); } else pressed(self, time);
+  const why = byAccessibility ? "accessibility" : asInIOS() ? "all as in iOS" : !displayOn() ? "the display is off (" + evidence + ")" : wanted(self); passing = !!why; log("pressed" + (why ? ", passed on to iOS: " + why : "")); if (passing) { waiting = null; press = null; orig(); } else pressed(self, time);
 });
 const ups = downs && hook(B, UP, (self, orig, time, down) => { if (own) return orig(); if (kept) { kept = false; return; } if (passing) { passing = false; orig(); } else if (press && !press.ios) released(time); else { press = null; orig(); } });
 if (!downs || !ups) log("not on this version of iOS: a press stays as it is");
