@@ -6,14 +6,14 @@
    "Language": "语言",
    "Author": "作者",
    "Slide along Camera Control to set the brightness of the display: press lightly, then slide. A first version for trying: it writes what the button reports to the log.": "在相机控制按键上滑动来调节屏幕亮度：先轻按，再滑动。这是第一个测试版，会把按键的数据写进日志。",
-   "Press the button lightly and slide along it. A full press opens the camera as before. In Camera the button belongs to Camera. Feeling a finger all the time may use some battery.": "轻轻按住按键，再沿着它滑动。完全按下仍会打开相机。在相机 App 里，按键归相机使用。持续感应手指可能会多用一点电。",
    "A slide starts with": "怎样开始滑动",
    "A light press": "轻按",
    "A touch": "触碰",
    "Speed": "速度",
    "Other direction": "反方向",
-   "Vibrate at the start and at the ends": "开始和到头时震动",
-   "Write measurements to the log": "把测量数据写进日志"
+   "Write measurements to the log": "把测量数据写进日志",
+   "Vibrate at the light press and at the ends": "轻按时和到头时震动",
+   "Press the button lightly and slide along it. How light is set in Settings > Camera Control > Light-Press Force. A full press opens the camera as before. In Camera, and on that page of Settings, the button belongs to them. Feeling a finger all the time may use some battery.": "轻轻按住按键，再沿着它滑动。轻按的力度在“设置 > 相机控制 > 轻按力度”里调。完全按下仍会打开相机。在相机 App 和那个设置页里，按键归它们使用。持续感应手指可能会多用一点电。"
   }
  }
 ]

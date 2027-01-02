@@ -20,6 +20,7 @@ r = run(); slide(r, 0.2, 0.23); assert.strictEqual(r.state.brightness, 0.5); r =
 r = run({ start: "A touch" }); slide(r, 0.2, 0.5, { stage: 1, force: 0.05 }); near(r.state.brightness, 0.74);
 r = run(); r.at(0.2, { stage: 1, force: 0.05 }); r.at(0.2); slide(r, 0.2, 0.5, { stage: 1, force: 0.05 }); near(r.state.brightness, 0.74);                                           // pressed once, then held loosely
 r = run({}, 0.9); slide(r, 0.1, 0.9); assert.strictEqual(r.state.brightness, 1); slide(r, 0.9, 0.8); near(r.state.brightness, 0.9); assert.strictEqual(r.state.buzz, 2);                  // at the end it turns at once
+r = run(); slide(r, 0.2, 0.9, { stage: 1, force: 0.9 }); assert.strictEqual(r.state.brightness, 0.5); r = run(); r.at(0.3, { stage: 2, force: 0.02 }); assert.strictEqual(r.state.buzz, 1); slide(r, 0.3, 0.6, { stage: 3, force: 0.02 }); near(r.state.brightness, 0.74); assert.strictEqual(r.state.buzz, 1);   // iOS decides what a light press is, not the force
 // the full press stays iOS's, but not in a slide
 r = run(); assert.strictEqual(r.press(), 2); slide(r, 0.2, 0.5); assert.strictEqual(r.press(), 0); r.at(0.5, { gone: true }); assert.strictEqual(r.press(), 0); clock += 500; assert.strictEqual(r.press(), 2);
 r = run(); slide(r, 0.2, 0.8, { stage: 4, force: 1 }); assert.strictEqual(r.state.brightness, 0.5);

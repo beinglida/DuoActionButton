@@ -1,0 +1,87 @@
+{
+ "id": "CamControl-Duo",
+ "name": "CamControl-Duo",
+ "version": "0.2",
+ "author": "beinglida",
+ "description": "Slide along Camera Control to set the brightness of the display: press lightly, then slide. A first version for trying: it writes what the button reports to the log.",
+ "section": "iPhone Duo",
+ "only": "duo",
+ "prefs": [
+  {
+   "key": "start",
+   "title": "A slide starts with",
+   "kind": "choice",
+   "default": "A light press",
+   "options": [
+    "A light press",
+    "A touch"
+   ]
+  },
+  {
+   "key": "speed",
+   "title": "Speed",
+   "kind": "slider",
+   "default": 1,
+   "min": 0.5,
+   "max": 3,
+   "step": 0.1
+  },
+  {
+   "key": "reverse",
+   "title": "Other direction",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "vibrate",
+   "title": "Vibrate at the light press and at the ends",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "measure",
+   "title": "Write measurements to the log",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "link",
+   "title": "GitHub: beinglida/jinsb-tweaks-Sheldon",
+   "url": "https://github.com/beinglida/jinsb-tweaks-Sheldon"
+  },
+  {
+   "kind": "link",
+   "title": "X: @dreamer_in_ca",
+   "url": "https://x.com/dreamer_in_ca"
+  },
+  {
+   "kind": "link",
+   "title": "Telegram: t.me/SDKShift",
+   "url": "https://t.me/SDKShift"
+  },
+  {
+   "kind": "note",
+   "title": "Press the button lightly and slide along it. How light is set in Settings > Camera Control > Light-Press Force. A full press opens the camera as before. In Camera, and on that page of Settings, the button belongs to them. Feeling a finger all the time may use some battery."
+  }
+ ],
+ "script": "// CamControl-Duo - slide along Camera Control to set the brightness of the display. A script for jinsb: it lives in SpringBoard.\n// This is a first version for trying: it also writes what the button reports to the log.\n//\n// How the button comes in (SpringBoard and UIKit of 27.2.1): each change of it is an event of its own kind, which UIKit turns into a\n// _UIDynamicButton (-[_UIDynamicButtonEvent _setHIDEvent:]): touched or not, where, how hard, and a stage. The stages are those of\n// the practice button in Settings > Camera Control (-[AXUICameraButtonPracticeCell _updatePackageState:]): up to 1 a touch, 2 and 3 a light\n// press, as light as \"Light-Press Force\" there says, and 4 the full press, the only one iOS opens the camera for. The button feels a finger only while somebody asks for it: SBCaptureHardwareButton has a message\n// for that. An app that uses the button itself (Camera) gets its events directly; SpringBoard and this tweak then hear nothing. The same goes for that page of Settings.\nconst LIGHT = 2, FULL = 4, app = () => cls(\"UIApplication\").sharedApplication(), safe = (what, fn) => { try { return fn(); } catch (e) { log(what + \": \" + e); } };\nconst items = x => { if (!x) return []; if (Array.isArray(x)) return x; const a = []; for (let i = 0, n = Number(x.count()); i < n; i++) a.push(x.objectAtIndex_(i)); return a; };\nconst buttonsOf = event => { const all = event._allDynamicButtons(); return all ? Array.isArray(all) ? all : items(all.allObjects()) : []; };\nconst clamp = n => Math.min(1, Math.max(0, n)), round = n => Math.round(Number(n) * 1000) / 1000;\n\n// ---- the button feels a finger while the display is on ----\nlet asked = null;\n// (the iPhone Duo has two displays, and this asks for the main one: so it counts as off only when the phone is locked too)\nconst displayOn = () => { try { return !!cls(\"SBBacklightController\").sharedInstanceForMainDisplay().screenIsOn() || !cls(\"SBLockScreenManager\").sharedInstanceForMainDisplay().isUILocked(); } catch (e) { return true; } };\nfunction feel(on) {\n  if (on === !!asked) return;\n  if (!on) { const a = asked; asked = null; a.invalidate(); log(\"the button rests\"); return; }\n  const button = app().captureHardwareButton(); if (!button) throw new Error(\"no Camera Control on this device\"); asked = button.requestActiveScanningModeForReason_(\"CamControl-Duo\"); log(\"the button feels: \" + !!asked);\n}\n\n// ---- the brightness ----\nfunction screen() { try { const s = app().windowSceneManager().activeDisplayWindowScene(); if (s && s.screen()) return s.screen(); } catch (e) { } return cls(\"UIScreen\").mainScreen(); }\nlet engine = null; const tap = () => { if (pref(\"vibrate\") === false) return; safe(\"vibration\", () => { if (!engine) engine = cls(\"UIImpactFeedbackGenerator\").alloc().initWithStyle_(0); engine.impactOccurred(); }); };\n\n// ---- a finger on the button ----\n// now: { from: the position it is measured from, axis, unit, level: the brightness there, sliding, light: pressed lightly, ... }\nlet now = null, slidAt = 0, heard = 0;\nconst START = 0.06;                              // of the button's length: less is a finger that lies there\nfunction told(b) {\n  const touching = !!b._isTouching(), stage = Number(b._stage()), phase = Number(b._phase()), at = b._position(), force = Number(b._normalizedForce());\n  if (!heard++) log(\"first event: button \" + b._physicalButton() + \", source \" + b._physicalButtonSource());\n  const over = !touching; if (!now && over) return;\n  if (!now) { now = { first: at, from: null, axis: -1, unit: 0, level: 0, sliding: false, light: false, felt: false, stage: -1, low: at.slice(), high: at.slice(), most: 0, events: 0, wrote: 0, screen: null, set: 0, end: 0 }; }\n  const n = now; n.events++; n.most = Math.max(n.most, force); for (const i of [0, 1]) { n.low[i] = Math.min(n.low[i], at[i]); n.high[i] = Math.max(n.high[i], at[i]); }\n  if (pref(\"measure\") !== false && (stage !== n.stage || Date.now() - n.wrote > 300 || over)) { n.wrote = Date.now(); log(\"stage \" + stage + \", phase \" + phase + \", at \" + at.map(round).join(\" \"), \"force \" + round(force) + \" of \" + round(b._nextStageNormalizedForceThreshold()) + \"/\" + round(b._pressedStageNormalizedForceThreshold()) + (touching ? \"\" : \", no touch\")); }\n  n.stage = stage;\n  if (over) { log(\"finger gone: \" + n.events + \" events, moved \" + [0, 1].map(i => round(n.high[i] - n.low[i])).join(\" \") + \", force up to \" + round(n.most) + (n.sliding ? \", brightness \" + round(n.screen.brightness()) : \", no slide\")); if (n.sliding) slidAt = Date.now(); now = null; return; }\n  if (stage >= FULL) { n.from = null; return; }    // pressed in full: that is for iOS\n  if (!n.light && (pref(\"start\") === \"A touch\" || stage >= LIGHT)) { n.light = true; n.from = null; if (stage >= LIGHT) { n.felt = true; tap(); } }\n  if (!n.light) return; if (!n.from) { n.from = at.slice(); return; }\n  if (!n.sliding) {\n    const d = [Math.abs(at[0] - n.from[0]), Math.abs(at[1] - n.from[1])], axis = d[0] >= d[1] ? 0 : 1; n.unit = Math.max(...n.high.map(Math.abs)) > 1.5 ? 60 : 1;        // (a part of the length, or points)\n    if (d[axis] < START * n.unit) return; n.axis = axis; n.sliding = true; n.from = at.slice(); n.screen = screen(); n.level = Number(n.screen.brightness()); n.set = n.level; if (!n.felt) tap(); log(\"sliding, from brightness \" + round(n.level)); return;\n  }\n  const way = pref(\"reverse\") ? -1 : 1, want = clamp(n.level + way * (at[n.axis] - n.from[n.axis]) / n.unit * (Number(pref(\"speed\")) || 1)), end = want === 0 || want === 1;\n  if (end) { n.level = want; n.from = at.slice(); }       // measured anew from the end: turning back counts at once\n  if (want === n.set || !end && Math.abs(want - n.set) < 0.004) return; if (end) tap();\n  n.set = want; n.screen.setBrightness_(want);\n}\nif (!hook(\"_UIDynamicButtonEvent\", \"_setHIDEvent:\", (self, orig) => { orig(); safe(\"button\", () => { for (const b of buttonsOf(self)) told(b); }); })) throw new Error(\"not on this version of iOS: no events of the button\");\n\n// A full press at the end of a slide is a slip of the finger: no camera for it. Its release is kept back with it.\nconst B = \"SBCaptureHardwareButton\"; let kept = false;\nif (!hook(B, \"_handleButtonDownAtTimestamp:isAccessibilityEvent:\", (self, orig) => { kept = !!(now && now.sliding) || Date.now() - slidAt < 250; if (kept) log(\"a full press while sliding: left out\"); else orig(); })) log(\"no press\");\nif (!hook(B, \"_handleButtonUpAtTimestamp:forDownTimestamp:isAccessibilityEvent:\", (self, orig) => { if (!kept) orig(); kept = false; })) log(\"no release\");\n\nlet on = true; const look = () => safe(\"feel\", () => feel(on && displayOn())); look(); every(2, look);\nonSwitch(x => { on = x; now = null; look(); });\n",
+ "languages": [
+  {
+   "name": "简体中文",
+   "code": "zh-Hans",
+   "strings": {
+    "Language": "语言",
+    "Author": "作者",
+    "Slide along Camera Control to set the brightness of the display: press lightly, then slide. A first version for trying: it writes what the button reports to the log.": "在相机控制按键上滑动来调节屏幕亮度：先轻按，再滑动。这是第一个测试版，会把按键的数据写进日志。",
+    "A slide starts with": "怎样开始滑动",
+    "A light press": "轻按",
+    "A touch": "触碰",
+    "Speed": "速度",
+    "Other direction": "反方向",
+    "Write measurements to the log": "把测量数据写进日志",
+    "Vibrate at the light press and at the ends": "轻按时和到头时震动",
+    "Press the button lightly and slide along it. How light is set in Settings > Camera Control > Light-Press Force. A full press opens the camera as before. In Camera, and on that page of Settings, the button belongs to them. Feeling a finger all the time may use some battery.": "轻轻按住按键，再沿着它滑动。轻按的力度在“设置 > 相机控制 > 轻按力度”里调。完全按下仍会打开相机。在相机 App 和那个设置页里，按键归它们使用。持续感应手指可能会多用一点电。"
+   }
+  }
+ ]
+}

@@ -17,13 +17,13 @@
   {
    "id": "CamControl-Duo",
    "name": "CamControl-Duo",
-   "version": "0.1",
+   "version": "0.2",
    "author": "beinglida",
    "description": "Slide along Camera Control to set the brightness of the display: press lightly, then slide. A first version for trying: it writes what the button reports to the log.",
    "section": "iPhone Duo",
    "only": "duo",
-   "file": "packages/CamControl-Duo-0.1.json",
-   "sha256": "66b34826a187f755ed4f76f35364ae8b4af1a4833671feb25891d49294c70299",
+   "file": "packages/CamControl-Duo-0.2.json",
+   "sha256": "b7243a035ab512347b8f35f47e882ba0d463df197b796f433f880ebec2538b79",
    "icon": "icons/CamControl-Duo.png"
   },
   {

@@ -1,7 +1,7 @@
 {
   "id": "CamControl-Duo",
   "name": "CamControl-Duo",
-  "version": "0.1",
+  "version": "0.2",
   "author": "beinglida",
   "section": "iPhone Duo",
   "only": "duo",
@@ -10,11 +10,11 @@
     {"key": "start", "title": "A slide starts with", "kind": "choice", "default": "A light press", "options": ["A light press", "A touch"]},
     {"key": "speed", "title": "Speed", "kind": "slider", "default": 1, "min": 0.5, "max": 3, "step": 0.1},
     {"key": "reverse", "title": "Other direction", "kind": "switch", "default": false},
-    {"key": "vibrate", "title": "Vibrate at the start and at the ends", "kind": "switch", "default": true},
+    {"key": "vibrate", "title": "Vibrate at the light press and at the ends", "kind": "switch", "default": true},
     {"key": "measure", "title": "Write measurements to the log", "kind": "switch", "default": true},
     {"kind": "link", "title": "GitHub: beinglida/jinsb-tweaks-Sheldon", "url": "https://github.com/beinglida/jinsb-tweaks-Sheldon"},
     {"kind": "link", "title": "X: @dreamer_in_ca", "url": "https://x.com/dreamer_in_ca"},
     {"kind": "link", "title": "Telegram: t.me/SDKShift", "url": "https://t.me/SDKShift"},
-    {"kind": "note", "title": "Press the button lightly and slide along it. A full press opens the camera as before. In Camera the button belongs to Camera. Feeling a finger all the time may use some battery."}
+    {"kind": "note", "title": "Press the button lightly and slide along it. How light is set in Settings > Camera Control > Light-Press Force. A full press opens the camera as before. In Camera, and on that page of Settings, the button belongs to them. Feeling a finger all the time may use some battery."}
   ]
 }
