@@ -6,13 +6,14 @@
 //   3. the lines that belong together, as paragraphs, to Apple's translation       by the app jinsb-Duo, on the device (jinsb/TranslateHost.swift)
 //      and what that cannot do to Google, if the settings allow it                on that queue too; only text is sent, never the picture
 //   4. the picture, still, over everything, with the old words painted over and the new ones in their place
+//   5. the text in either can be selected and copied
 const T = __jinsb.tools, C = T.C, OPEN = "com.beinglida.translate.toggle", TAG = 0x545244, app = () => cls("UIApplication").sharedApplication();
 const safe = (what, fn) => { try { return fn(); } catch (e) { log(what + ": " + e); return undefined; } };
 const items = x => { if (!x) return []; if (Array.isArray(x)) return x; const a = []; for (let i = 0, n = Number(x.count()); i < n; i++) a.push(x.objectAtIndex_(i)); return a; };
 const Address = callback(() => {}).constructor;  // what the engine holds a plain pointer in
 const numberOf = p => p instanceof Address ? p.p : BigInt(p || 0);
-const WORDS = { "English": ["Reading the screen…", "Translating…", "No text found", "The translator cannot be reached", "Nothing here needs a translation", "Original", "Translation", "Copy", "Copied", "Both", "Back", "Copy picture", "Apple, on this iPhone", "Google", "Apple and Google", "jinsb-Duo is not running: open it once", "Download in the Translate app: ", "Close"],
-  "简体中文": ["正在识别文字…", "正在翻译…", "没有找到文字", "无法连接翻译服务", "这里没有需要翻译的内容", "原文", "译文", "拷贝", "已拷贝", "对照", "返回", "拷贝图片", "Apple，在本机翻译", "Google", "Apple 和 Google", "jinsb-Duo 没有运行，请打开一次", "请在“翻译”App 中下载语言：", "关闭"] };
+const WORDS = { "English": ["Reading the screen…", "Translating…", "No text found", "The translator cannot be reached", "Nothing here needs a translation", "Original", "Translation", "Copy", "Copied", "Both", "Back", "Copy picture", "Apple, on this iPhone", "Google", "Apple and Google", "jinsb-Duo is not running: open it once", "Download in the Translate app: ", "Close", "Select all"],
+  "简体中文": ["正在识别文字…", "正在翻译…", "没有找到文字", "无法连接翻译服务", "这里没有需要翻译的内容", "原文", "译文", "拷贝", "已拷贝", "对照", "返回", "拷贝图片", "Apple，在本机翻译", "Google", "Apple 和 Google", "jinsb-Duo 没有运行，请打开一次", "请在“翻译”App 中下载语言：", "关闭", "全选"] };
 const word = n => (WORDS[pref("language")] || WORDS.English)[n];
 
 // ---- the language to translate into ----
@@ -84,7 +85,7 @@ function read(shot, s, done) {
   const handler = cls("VNImageRequestHandler").alloc().initWithCGImage_orientation_options_(shot.image.CGImage(), shot.exif, {});
   away(handler, "performRequests:error:", [[request]], 15, (r, ok) => {
     if (!ok) { done([]); return; } const lines = [];
-    for (const seen of items(request.results())) { const best = items(seen.topCandidates_(1))[0]; if (!best) continue; const b = seen.boundingBox(), text = String(best.string() || "").trim(); if (text) lines.push({ text, x: b[0] * s[0], y: (1 - b[1] - b[3]) * s[1], w: b[2] * s[0], h: b[3] * s[1] }); }       // (Vision counts from the lower left corner)
+    for (const seen of items(request.results())) { const best = items(seen.topCandidates_(1))[0]; if (!best) continue; const b = seen.boundingBox(), raw = String(best.string() || ""), text = raw.trim(); if (text) lines.push({ best, lead: raw.indexOf(text), text, x: b[0] * s[0], y: (1 - b[1] - b[3]) * s[1], w: b[2] * s[0], h: b[3] * s[1] }); }       // (Vision counts from the lower left corner)
     done(lines);
   });
 }
@@ -92,7 +93,7 @@ function read(shot, s, done) {
 // ---- 3. paragraphs ---- a line goes on with the one above it: just below, about as high, and beginning at the same place or in its middle
 const WIDE = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/, LETTER = /\p{L}/u;
 // An arrow at the end of a row is read as a sign of its own ("English ^"): it goes, and stays in the picture.
-function tidy(l) { const text = l.text.replace(/\s+[^\p{L}\p{N}\s.,!?)\]"'”’。！？…%]{1,2}$/u, ""); return text === l.text || !text ? { ...l } : { ...l, text, w: l.w * (text.length + 0.3) / l.text.length }; }
+function tidy(l) { l = { ...l, line: l }; const text = l.text.replace(/\s+[^\p{L}\p{N}\s.,!?)\]"'”’。！？…%]{1,2}$/u, ""); return text === l.text || !text ? l : { ...l, text, w: l.w * (text.length + 0.3) / l.text.length }; }
 // A time, a price, a speed, an address or a name with @ needs no translation.
 function worth(text) { const letters = (text.match(/\p{L}/gu) || []).length, digits = (text.match(/\p{N}/gu) || []).length; return (letters > 1 || WIDE.test(text)) && letters > digits && !/^\S*[@/_]\S*$/.test(text) && !/^[\w ]{1,12}: ?\S*[@/_]\S*$/.test(text); }
 function paragraphs(lines) {
@@ -103,7 +104,7 @@ function paragraphs(lines) {
     const right = Math.max(p.x + p.w, l.x + l.w), a = p.text[p.text.length - 1], b = l.text[0]; p.text = /[A-Za-z]-$/.test(p.text) && /[a-z]/.test(b) ? p.text.slice(0, -1) + l.text : p.text + (WIDE.test(a) && WIDE.test(b) ? "" : " ") + l.text;
     p.x = Math.min(p.x, l.x); p.w = right - p.x; p.h = l.y + l.h - p.y; p.last = l.w; p.rows.push(l);
   }
-  return all.filter(p => worth(p.text)).slice(0, 120);
+  groups_ = all; return all.filter(p => worth(p.text)).slice(0, 120);
 }
 
 // ---- the translator: Apple ---- asked through the app jinsb-Duo, which has to be running; that it has taken the request shows within a second
@@ -180,6 +181,7 @@ function label(p) {
   font = Math.min(64, Math.max(8, font)); let w = most, h = p.h;
   for (let i = 0; i < 12; i++) { l.setFont_(F.systemFontOfSize_(font)); const need = l.sizeThatFits_([one ? 10000 : most, 10000]); w = one ? need[0] : most; h = need[1]; if ((one ? w <= most + 0.5 : h <= p.h * 1.12 + 4) || font <= 8) break; font = Math.max(8, font * 0.93); }
   w = Math.min(w, most); l.setFrame_([one ? mid ? centre - w / 2 : right ? p.x + p.w - w : p.x : p.x, one ? p.y + p.h / 2 - h / 2 : p.y + Math.max(-4, Math.min(0, (p.h - h) / 2)), w, h]); over.addSubview_(l);
+  p.spot = { f: [one ? mid ? centre - w / 2 : right ? p.x + p.w - w : p.x : p.x, one ? p.y + p.h / 2 - h / 2 : p.y + Math.max(-4, Math.min(0, (p.h - h) / 2)), w, h], font: F.systemFontOfSize_(font), align: mid ? 1 : right ? 2 : 0 };
 }
 
 // ---- 5. the window ---- page: the picture with the translation on it. Two fingers make it larger; or smaller, and then it is a card that
@@ -187,7 +189,7 @@ function label(p) {
 let window = null, stage = null, page = null, still = null, over = null, glow = null, status = null, spin = null, cross = null, buttons = [], by = null, glass = null, both = null, sheet = null, size = [0, 0], turned = 1, turn = 0, result = [], page_ = [], used = new Set();
 let at = null, grip = null, ink = [255, 255, 255];        // at: { k: how large, x, y: where its middle is }; grip: while fingers are on it
 const color = name => cls("UIColor")[name](), LEAST = 210, MOST = 4;
-function close() { turn++; result = []; page_ = []; used = new Set(); pixels = null; grip = null; held = null; if (asking) { asking = null; safe("files", () => { drop(REQUEST); drop(ANSWER); }); } if (!window) return; const w = window; window = stage = page = still = over = glow = status = spin = cross = by = glass = both = sheet = null; buttons = []; w.setHidden_(true); w.setWindowScene_(null); }
+function close() { turn++; safe("selection", unpick); groups_ = []; blocks = []; result = []; page_ = []; used = new Set(); pixels = null; grip = null; held = null; if (asking) { asking = null; safe("files", () => { drop(REQUEST); drop(ANSWER); }); } if (!window) return; const w = window; window = stage = page = still = over = glow = status = spin = cross = by = glass = both = sheet = null; buttons = []; w.setHidden_(true); w.setWindowScene_(null); }
 // A rectangle of the interface as a frame of the upright display (as in ClipLog-Duo)
 function fixed([x, y, w, h], s, o) {
   const dx = x + w / 2 - s[0] / 2, dy = y + h / 2 - s[1] / 2, side = o >= 3, [cx, cy] = o === 2 ? [-dx, -dy] : o === 3 ? [-dy, dx] : o === 4 ? [dy, -dx] : [dx, dy], [W, H] = side ? [s[1], s[0]] : s, [a, b] = side ? [h, w] : [w, h];
@@ -198,11 +200,11 @@ function lay() {
   const [W, H] = size, w = W * at.k, h = H * at.k, box = isCard() ? [at.x - w / 2, at.y - h / 2, w, h] : [0, 0, W, H], f = fixed(box, size, turned), angle = [0, 0, Math.PI, Math.PI / 2, -Math.PI / 2][turned], c = Math.cos(angle), n = Math.sin(angle);
   window.setFrame_(f); stage.setTransform_([1, 0, 0, 1, 0, 0]); stage.setBounds_([0, 0, box[2], box[3]]); stage.setCenter_([f[2] / 2, f[3] / 2]); stage.setTransform_([c, n, -n, c, 0, 0]);
   page.setCenter_([at.x - box[0], at.y - box[1]]); page.setTransform_([at.k, 0, 0, at.k, 0, 0]); page.layer().setCornerRadius_(at.k < 1 ? 20 / at.k : 0); page.layer().setBorderWidth_(at.k < 1 ? 1 / at.k : 0);
-  if (glow) glow.setHidden_(at.k < 1); if (at.k < 1) chrome(at.x - w / 2 - box[0], at.y - h / 2 - box[1], w, h, true); else chrome(0, 0, W, H, false);
+  if (glow) glow.setHidden_(at.k < 1); if (at.k < 1) chrome(at.x - w / 2 - box[0], at.y - h / 2 - box[1], w, h, true); else chrome(0, 0, W, H, false); if (bubble) menu();
 }
 function settle() {                              // the fingers are gone
   const [W, H] = size; grip = null; if (at.k > 0.92 && at.k < 1.06) at.k = 1;
-  const w = W * at.k, h = H * at.k, keep = (v, all, part) => part >= all ? Math.min(part / 2, Math.max(all - part / 2, v)) : Math.min(all - part / 2 - 6, Math.max(part / 2 + 6, v)); at.x = keep(at.x, W, w); at.y = keep(at.y, H, h); lay();
+  const w = W * at.k, h = H * at.k, keep = (v, all, part) => part >= all ? Math.min(part / 2, Math.max(all - part / 2, v)) : Math.min(all - part / 2 - 6, Math.max(part / 2 + 6, v)); at.x = keep(at.x, W, w); at.y = keep(at.y, H, h); lay(); mark();
 }
 // What is under the fingers stays there. (The window becomes as large as the display first: then the next word of the fingers counts from there.)
 function fingers(g, zoom) {
@@ -265,6 +267,7 @@ function open(scene, shot, s, o) {
   page = cls("UIView").alloc().initWithFrame_([0, 0, ...s]); page.setClipsToBounds_(true); safe("border", () => page.layer().setBorderColor_(color("separatorColor").CGColor())); stage.addSubview_(page);
   still = cls("UIImageView").alloc().initWithFrame_([0, 0, ...s]); still.setImage_(shot.image); page.addSubview_(still); over = cls("UIView").alloc().initWithFrame_([0, 0, ...s]); page.addSubview_(over);
   const pinch = cls("UIPinchGestureRecognizer").alloc().initWithTarget_action_(stage, "td_pinch:"), pan = cls("UIPanGestureRecognizer").alloc().initWithTarget_action_(stage, "td_pan:"), twice = cls("UITapGestureRecognizer").alloc().initWithTarget_action_(stage, "td_whole:"); pan.setMaximumNumberOfTouches_(1); twice.setNumberOfTapsRequired_(2); for (const g of [pinch, pan, twice]) page.addGestureRecognizer_(g);
+  safe("selection", () => { const rest = cls("UILongPressGestureRecognizer").alloc().initWithTarget_action_(stage, "td_rest:"); rest.setMinimumPressDuration_(0.35); page.addGestureRecognizer_(rest); page.addGestureRecognizer_(cls("UITapGestureRecognizer").alloc().initWithTarget_action_(stage, "td_tap:")); });
   glow = safe("light", () => shine(s)) || null; if (glow) stage.addSubview_(glow);
   glass = pane(); stage.addSubview_(glass); stain(); slides(glass);
   cross = cls("UIButton").buttonWithType_(0); cross.setTintColor_(ui(ink)); cross.setImage_forState_(cls("UIImage").systemImageNamed_withConfiguration_("xmark", cls("UIImageSymbolConfiguration").configurationWithPointSize_weight_(12, 7)), 0); cross.setAccessibilityLabel_(word(17)); cross.addTarget_action_forControlEvents_(stage, "td_close:", 64); stage.addSubview_(cross); slides(cross);
@@ -273,7 +276,7 @@ function open(scene, shot, s, o) {
   lay(); window.setHidden_(false);
   const mine = turn; after(0.02, () => { if (mine !== turn) return; pixels = safe("colours", () => sampler(shot.image, s)) || null; if (!pixels) return; ink = luma(middle([44, 32, 20, 10].flatMap(d => pixels(s[0] / 2 - 120, s[0] / 2 + 120, s[1] - d)))) > 140 ? [25, 25, 25] : [255, 255, 255]; stain(); if (status) { paint(status); spin.setColor_(ui(ink)); cross.setTintColor_(ui(ink)); } });
 }
-function say(text, last) { if (!status) return; status.setText_(text); if (!last) return; spin.setHidden_(true); const mine = turn; after(2.5, () => { if (mine === turn) close(); }); }
+function say(text, last) { if (!status) return; status.setText_(text); if (!last) return; spin.setHidden_(true); const mine = turn, later = () => after(2.5, () => { if (mine !== turn) return; if (picked) later(); else close(); }); later(); }       // (not while text is being selected)
 function finished() {
   spin.stopAnimating(); spin.setHidden_(true); status.setHidden_(true); buttons = [button(word(5), "td_swap:"), button(word(9), "td_both:"), button(word(7), "td_copy:")];
   by = cls("UILabel").alloc().initWithFrame_([0, 0, 200, 14]); by.setText_(word(used.size > 1 ? 14 : used.has("Apple") ? 12 : 13)); by.setTextAlignment_(1); by.setFont_(cls("UIFont").systemFontOfSize_(9)); paint(by); stage.addSubview_(by); lay();
@@ -284,6 +287,7 @@ const GAP = 12, name = (i, n) => buttons[i].setTitle_forState_(typeof n === "num
 // Draws layers into a picture. iOS calls the function at once, while the message is still on its way.
 function drawn(w, h, layers) { return cls("UIGraphicsImageRenderer").alloc().initWithSize_([w, h]).imageWithActions_(callback(() => { const at = new Address(C("UIGraphicsGetCurrentContext")); for (const l of layers) l.renderInContext_(at); })); }
 function compare() {
+  unpick();
   if (both) { both.removeFromSuperview(); both = sheet = null; buttons[0].setHidden_(false); name(1, 9); name(2, 7); lay(); return; }
   const [w, h] = size, hidden = over.isHidden(); over.setHidden_(false); let image; try { image = drawn(w, h, [still.layer(), over.layer()]); } finally { over.setHidden_(hidden); } if (!image) throw new Error("no picture of the translation");
   const wide = w * 2 + GAP, fit = Math.min((w - 24) / wide, (h - 200) / h); sheet = cls("UIView").alloc().initWithFrame_([0, 0, wide, h]);
@@ -293,6 +297,7 @@ function compare() {
   buttons[0].setHidden_(true); name(1, 10); name(2, 11); lay();
 }
 function copy() {
+  if (picked) { take(); return; }
   const board = cls("UIPasteboard").generalPasteboard(); if (!both) board.setString_(result.map(p => p.to).join("\n")); else { const b = sheet.bounds(), image = drawn(b[2], b[3], [sheet.layer()]); if (!image) throw new Error("no picture"); board.setImage_(image); }
   name(2, 8);
 }
@@ -318,15 +323,102 @@ function show() {
     });
   });
 }
+// ---- 6. selecting text ---- as in Photos: a finger that rests on a word, or two taps, selects it; the two ends can be pulled, over lines and paragraphs.
+// The same in the original and in the translation. block: a paragraph as it is seen now; row: a line of it; cells: from where to where each letter goes.
+// A place in the text is { b: block, r: row, i: before which letter }.
+let groups_ = [], blocks = [], picked = null, marks = null, bars = [], ends_ = [], bubble = null, pull_ = null, first_ = null;
+const BLUE = [0, 122, 255], order = (p, q) => p.b - q.b || p.r - q.r || p.i - q.i, wideness = c => WIDE.test(c) ? 1 : /[iljt.,:;'|! ]/.test(c) ? 0.3 : /[A-Z@mwMW]/.test(c) ? 0.72 : 0.54;
+function spread(text, x0, x1) { const list = [...text], all = list.reduce((n, c) => n + wideness(c), 0) || 1, out = []; let x = x0; for (const c of list) { const to = x + (x1 - x0) * wideness(c) / all; out.push([x, to]); if (c.length > 1) out.push([to, to]); x = to; } return out; }
+// A line of the picture: Vision knows where each word is, the letters in it are estimated.
+function cellsOf(row) {
+  if (row.cells) return row.cells; const { text, x, w, line } = row, guess = spread(text, x, x + w); row.cells = guess; if (!line || !line.best) return guess;
+  safe("letters", () => { const cells = guess.slice(); let n = 0;
+    for (const m of text.matchAll(/[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]|[^\s\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]+/g)) {
+      if (++n > 80) return; const seen = line.best.boundingBoxForRange_error_([line.lead + m.index, m[0].length], null); if (!seen) return; const b = seen.boundingBox(), from = b[0] * size[0], to = from + b[2] * size[0], about = guess[m.index + m[0].length - 1][1] - guess[m.index][0];
+      if (!(to > from) || to - from > about * 1.8 + 8 || from < x - 8 || to > x + w + 8) return; spread(m[0], from, to).forEach((c, k) => { cells[m.index + k] = c; }); }
+    for (let i = 0; i < cells.length; i++) if (/\s/.test(text[i])) cells[i] = [i ? cells[i - 1][1] : x, Math.max(i ? cells[i - 1][1] : x, i + 1 < cells.length ? cells[i + 1][0] : x + w)];
+    if (cells.every((c, i) => !i || c[0] >= cells[i - 1][0] - 2)) row.cells = cells; });
+  return row.cells;
+}
+// A paragraph of the translation: set once more by TextKit, as the label sets it, to learn where its lines break and where each letter is.
+function setOut(text, { f, font, align }) {
+  const rows = safe("letters", () => {
+    const store = cls("NSTextStorage").alloc().initWithString_(text), manager = cls("NSLayoutManager").alloc().init(), room = cls("NSTextContainer").alloc().initWithSize_([f[2] + 0.5, 100000]), out = []; room.setLineFragmentPadding_(0); manager.addTextContainer_(room); store.addLayoutManager_(manager); store.addAttribute_value_range_("NSFont", font, [0, text.length]);
+    let row = null, i = 0; for (const c of text) { const [x, y, w, h] = manager.boundingRectForGlyphRange_inTextContainer_(manager.glyphRangeForCharacterRange_actualCharacterRange_([i, c.length], null), room); if (!(h >= 0)) return null; if (!row || y > row.y + row.h / 2) out.push(row = { text: "", x: 0, y, w: 0, h, cells: [], sep: "" }); row.text += c; row.cells.push([x, x + w]); if (c.length > 1) row.cells.push([x + w, x + w]); if (c.trim()) row.w = Math.max(row.w, x + w); i += c.length; }
+    return out;
+  });
+  const list = rows && rows.length ? rows : [{ text, x: 0, y: 0, w: f[2], h: f[3], cells: spread(text, 0, f[2]), sep: "" }], last = list[list.length - 1], top = f[1] + (f[3] - last.y - last.h) / 2;
+  for (const r of list) { const dx = f[0] + (align === 1 ? (f[2] - r.w) / 2 : align === 2 ? f[2] - r.w : 0); r.x = dx; r.y += top; r.cells = r.cells.map(([a, b]) => [dx + Math.min(a, r.w), dx + Math.min(b, r.w)]); } return list;
+}
+function gather() {                              // what can be read now, in the order of reading
+  const left = groups_.slice().sort((a, b) => a.y - b.y), out = []; while (left.length) { const a = left[0], beside = left.filter(p => p === a || p.y < a.y + a.line * 0.6); beside.sort((p, q) => p.x - q.x).forEach(p => { out.push(p); left.splice(left.indexOf(p), 1); }); }
+  blocks = out.map(p => { if (p.spot && !over.isHidden()) { const f = p.spot.f; let rows = null; return { f, get rows() { return rows = rows || setOut(p.to, p.spot); }, get known() { return !!rows; } }; }
+    const rows = p.rows.map(r => r.line || r).map((l, i, all) => { const next = all[i + 1], a = l.text[l.text.length - 1]; return { text: l.text, x: l.x, y: l.y, w: l.w, h: l.h, line: l, sep: !next || WIDE.test(a) && WIDE.test(next.text[0]) ? "" : " " }; }); return { f: [p.x, p.y, p.w, p.h], rows, known: true }; });
+}
+const off = (x, y, [a, b, w, h]) => Math.hypot(Math.max(a - x, 0, x - a - w), Math.max(b - y, 0, y - b - h)), nearest = (list, far) => list.reduce((best, v, i) => { const d = far(v); return d < best[0] ? [d, i] : best; }, [Infinity, -1]);
+function placeAt(x, y) {
+  const [far, b] = nearest(blocks, k => off(x, y, k.f)); if (b < 0) return null; const rows = blocks[b].rows, r = nearest(rows, k => off(x, y, [k.x, k.y, k.w, k.h]))[1], cells = cellsOf(rows[r]), text = rows[r].text;
+  let i = cells.findIndex(c => x < (c[0] + c[1]) / 2); if (i < 0) i = cells.length; if (i < text.length && /[\udc00-\udfff]/.test(text[i])) i++; const on = cells.findIndex(c => x < c[1]); return { b, r, i, far, on: on < 0 ? text.length - 1 : on };
+}
+function wordAt({ b, r, on }) {
+  const text = blocks[b].rows[r].text; while (on > 0 && /\s/.test(text[on])) on--; let from = on, to = on + 1; const list = typeof Intl !== "undefined" && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: "word" }).segment(text)].map(s => [s.index, s.index + s.segment.length]) : [...text.matchAll(/[\p{L}\p{N}_'’]+|\s+|[^\p{L}\p{N}\s]/gu)].map(m => [m.index, m.index + m[0].length]);
+  for (const [a, z] of list) if (on >= a && on < z) { from = a; to = z; } return [{ b, r, i: from }, { b, r, i: to }];
+}
+const edge = (p, end) => { const row = blocks[p.b].rows[p.r], cells = cellsOf(row); return { x: end ? p.i ? cells[p.i - 1][1] : row.x : p.i < cells.length ? cells[p.i][0] : row.x + row.w, y: row.y, h: row.h }; };
+function chosen() {
+  if (!picked) return ""; const [p, q] = picked; let out = "";
+  for (let b = p.b; b <= q.b; b++) { const rows = blocks[b].rows, from = b === p.b ? p.r : 0, to = b === q.b ? q.r : rows.length - 1; for (let r = from; r <= to; r++) { const t = rows[r].text; out += t.slice(b === p.b && r === p.r ? p.i : 0, b === q.b && r === q.r ? q.i : t.length) + (r < to ? rows[r].sep : ""); } if (b < q.b) out += "\n"; } return out.trim();
+}
+function areas() {
+  const [p, q] = picked, out = [];
+  for (let b = p.b; b <= q.b; b++) { const k = blocks[b]; if (b > p.b && b < q.b && !k.known) { out.push(k.f); continue; }
+    k.rows.forEach((row, r) => { const lo = b === p.b ? r - p.r : 1, hi = b === q.b ? q.r - r : 1; if (lo < 0 || hi < 0) return; const from = lo ? row.x : edge(p, false).x, to = hi ? row.x + row.w : edge(q, true).x; if (to > from) out.push([from, row.y, to - from, row.h]); }); }
+  return out;
+}
+const box_ = (c, alpha) => { const v = cls("UIView").alloc().initWithFrame_([0, 0, 1, 1]); v.setBackgroundColor_(ui(c, alpha)); marks.addSubview_(v); return v; };
+function mark() {                                // (the sizes of the handles stay the same while the page is larger or smaller)
+  if (!picked) return; if (!marks) { marks = cls("UIView").alloc().initWithFrame_([0, 0, ...size]); marks.setUserInteractionEnabled_(false); page.addSubview_(marks); }
+  const k = at.k, list = areas(); list.forEach((f, i) => { if (!bars[i]) { bars[i] = box_(BLUE, 0.3); bars[i].layer().setCornerRadius_(2); } bars[i].setFrame_([f[0] - 1, f[1], f[2] + 2, f[3]]); bars[i].setHidden_(false); }); bars.slice(list.length).forEach(v => v.setHidden_(true));
+  if (!ends_.length) ends_ = [0, 1, 2, 3].map(() => box_(BLUE, 1)); const a = edge(picked[0], false), z = edge(picked[1], true), d = 11 / k, w = 2 / k;
+  ends_[0].setFrame_([a.x - w, a.y - 1, w, a.h + 2]); ends_[1].setFrame_([a.x - w / 2 - d / 2, a.y - d, d, d]); ends_[2].setFrame_([z.x, z.y - 1, w, z.h + 2]); ends_[3].setFrame_([z.x + w / 2 - d / 2, z.y + z.h, d, d]); for (const i of [1, 3]) { ends_[i].layer().setCornerRadius_(d / 2); marks.bringSubviewToFront_(ends_[i]); }
+}
+function unpick() { picked = null; pull_ = first_ = null; if (marks) marks.removeFromSuperview(); marks = null; bars = []; ends_ = []; if (bubble) bubble.removeFromSuperview(); bubble = null; }
+// The little menu over the selection, or under it where there is no room above.
+function menu() {
+  if (!picked) return; const W = 132, H = 36;
+  if (!bubble) { bubble = cls("UIView").alloc().initWithFrame_([0, 0, W, H]); bubble.setBackgroundColor_(ui([44, 44, 48], 0.97)); const l = bubble.layer(); l.setCornerRadius_(10); l.setBorderWidth_(0.5); l.setBorderColor_(ui([255, 255, 255], 0.25).CGColor());
+    [[7, "td_take:"], [18, "td_all:"]].forEach(([n, selector], i) => { const b = cls("UIButton").buttonWithType_(0), t = b.titleLabel(); t.setFont_(cls("UIFont").systemFontOfSize_(15)); t.setAdjustsFontSizeToFitWidth_(true); b.setTitle_forState_(word(n), 0); b.setTitleColor_forState_(ui([255, 255, 255]), 0); b.setFrame_([i * W / 2 + 4, 0, W / 2 - 8, H]); b.addTarget_action_forControlEvents_(stage, selector, 64); bubble.addSubview_(b); if (i) { const v = cls("UIView").alloc().initWithFrame_([W / 2, 8, 0.5, H - 16]); v.setBackgroundColor_(ui([255, 255, 255], 0.3)); bubble.addSubview_(v); } }); stage.addSubview_(bubble); }
+  bubble.setHidden_(!!pull_ || !!first_ || !!grip); const a = edge(picked[0], false), z = edge(picked[1], true), k = at.k, card = isCard(), w = card ? size[0] * k : size[0], h = card ? size[1] * k : size[1], sx = x => (card ? w / 2 : at.x) + (x - size[0] / 2) * k, sy = y => (card ? h / 2 : at.y) + (y - size[1] / 2) * k;
+  const middle_ = picked[0].b === picked[1].b && picked[0].r === picked[1].r ? (a.x + z.x) / 2 : a.x + W / 2 / k, over_ = sy(a.y) - H - 18, under = sy(z.y + z.h) + 18, top = over_ >= 8 ? over_ : Math.min(under, h - H - 60); bubble.setFrame_([Math.max(6, Math.min(w - W - 6, sx(middle_) - W / 2)), Math.max(8, top), W, H]);
+}
+function pick(x, y) { if (!over || both || !groups_.length) return false; unpick(); gather(); const p = placeAt(x, y); if (!p || p.far > 22 / at.k) return false; picked = wordAt(p); mark(); return true; }
+function stretch(a, z, x, y) { const p = placeAt(x, y); if (!p) return; const next = order(p, a) < 0 ? [p, z] : order(p, z) > 0 ? [a, p] : [a, z]; if (order(next[0], picked[0]) || order(next[1], picked[1])) { picked = next; mark(); } }
+function rest(g) {                               // the finger rests on a word, and may go on from there
+  const state = Number(g.state()), [x, y] = g.locationInView_(page); if (state === 1) { if (pick(x, y)) first_ = picked; return; } if (!first_) return;
+  if (state === 2) { stretch(first_[0], first_[1], x, y); return; } first_ = null; menu();
+}
+function pulled(g) {                             // true: the finger has one of the two ends
+  const state = Number(g.state()); if (state === 1) pull_ = null; if (!picked || both || state !== 1 && !pull_) return false; const [x, y] = g.locationInView_(page);
+  if (state === 1) { const [dx, dy] = g.translationInView_(page), spots = [edge(picked[0], false), edge(picked[1], true)], [far, i] = nearest(spots, (e => Math.min(Math.hypot(x - dx - e.x, y - dy - e.y), Math.hypot(x - dx - e.x, y - dy - e.y - e.h)))); if (far > 28 / at.k) return false; pull_ = { other: picked[1 - i], ox: spots[i].x - (x - dx), oy: spots[i].y + spots[i].h / 2 - (y - dy) }; menu(); return true; }
+  if (state === 2) { const o = pull_.other, p = placeAt(x + pull_.ox, y + pull_.oy); if (p && order(p, o)) { const next = order(p, o) < 0 ? [p, o] : [o, p]; if (order(next[0], picked[0]) || order(next[1], picked[1])) { picked = next; mark(); } } return true; }
+  pull_ = null; menu(); return true;
+}
+function tapped(g) { if (!picked) return; const [x, y] = g.locationInView_(page); if (areas().some(f => off(x, y, f) < 4)) menu(); else unpick(); }
+function take() { const text = chosen(); if (!text) return; cls("UIPasteboard").generalPasteboard().setString_(text); log("copied " + text.length + " letters"); unpick(); if (buttons.length) { name(2, 8); const mine = turn; after(1.5, () => { if (mine === turn && buttons.length && !both) name(2, 7); }); } }
+function all_() { if (!blocks.length) return; const b = blocks.length - 1, rows = blocks[b].rows, r = rows.length - 1; picked = [{ b: 0, r: 0, i: 0 }, { b, r, i: rows[r].text.length }]; mark(); menu(); }
 const Stage = newClass("TranslateDuoStage", "UIView", {
   "td_close:": ["v24@0:8@16", () => close()],
-  "td_swap:": ["v24@0:8@16", () => { if (!over || !buttons.length) return; const hide = !over.isHidden(); over.setHidden_(hide); name(0, hide ? 6 : 5); }],
+  "td_swap:": ["v24@0:8@16", () => { if (!over || !buttons.length) return; safe("selection", unpick); const hide = !over.isHidden(); over.setHidden_(hide); name(0, hide ? 6 : 5); }],
   "td_copy:": ["v24@0:8@16", () => { if (buttons.length) safe("copy", copy); }],
   "td_both:": ["v24@0:8@16", () => { if (buttons.length) safe("both", compare); }],
   "td_pinch:": ["v24@0:8@16", (self, orig, g) => { if (window) safe("pinch", () => fingers(g, true)); }],
-  "td_pan:": ["v24@0:8@16", (self, orig, g) => { if (window) safe("pan", () => fingers(g, false)); }],
+  "td_pan:": ["v24@0:8@16", (self, orig, g) => { if (window) safe("pan", () => { if (!pulled(g)) fingers(g, false); }); }],
+  "td_rest:": ["v24@0:8@16", (self, orig, g) => { if (window) safe("selection", () => rest(g)); }],
+  "td_tap:": ["v24@0:8@16", (self, orig, g) => { if (window) safe("selection", () => tapped(g)); }],
+  "td_take:": ["v24@0:8@16", () => { if (window) safe("selection", take); }],
+  "td_all:": ["v24@0:8@16", () => { if (window) safe("selection", all_); }],
   "td_glass:": ["v24@0:8@16", (self, orig, g) => { if (window) safe("glass", () => along(g)); }],
-  "td_whole:": ["v24@0:8@16", () => { if (!window || both) return; at = { k: 1, x: size[0] / 2, y: size[1] / 2 }; settle(); }],
+  "td_whole:": ["v24@0:8@16", (self, orig, g) => { if (!window || both) return; if (at.k === 1 && safe("selection", () => { const [x, y] = g.locationInView_(page); if (!pick(x, y)) return false; menu(); return true; })) return; at = { k: 1, x: size[0] / 2, y: size[1] / 2 }; settle(); }],
   "viewForZoomingInScrollView:": ["@24@0:8@16", () => sheet],
 });
 onPost(OPEN, () => { try { show(); } catch (e) { log("not shown: " + e); close(); } });

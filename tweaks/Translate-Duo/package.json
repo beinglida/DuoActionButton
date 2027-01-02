@@ -1,7 +1,7 @@
 {
   "id": "Translate-Duo",
   "name": "Translate-Duo",
-  "version": "0.7.1",
+  "version": "0.8",
   "author": "beinglida",
   "section": "iPhone Duo",
   "only": "duo",
@@ -58,6 +58,10 @@
     {
       "kind": "note",
       "title": "In the settings of CamControl-Duo give \"Translate screen\" to one press, two presses or a long press. The cross, or the button again, closes it. Two fingers make the picture larger, or smaller: then it is a card that you can move with one finger, and the app beside it can be used. Two taps make it whole again. \"Original\" shows what was there before; \"Both\" shows the two pictures side by side. Slide a finger along the buttons to make the glass under them clearer or denser at once."
+    },
+    {
+      "kind": "note",
+      "title": "Text can be selected and copied, in the original and in the translation: rest a finger on a word, or tap it twice, then pull the two blue ends. \"Copy\" below copies the selection too; without one it copies the whole translation. A tap beside it ends the selection."
     },
     {
       "kind": "note",
