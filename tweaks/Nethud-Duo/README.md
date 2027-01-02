@@ -4,7 +4,7 @@
 
 Upload and download speed in the status bar of the iPhone Duo, beside the bell.
 
-By **beinglida**, based on NetHUD of jinsb · Version 1.0 · [GitHub](https://github.com/beinglida/DuoActionButton) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram group](https://t.me/SDKShift)
+By **beinglida**, based on NetHUD of jinsb · Version 1.0.1 · [GitHub](https://github.com/beinglida/jinsb-tweaks-Sheldon) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram group](https://t.me/SDKShift)
 
 ## Features
 
@@ -25,7 +25,7 @@ By **beinglida**, based on NetHUD of jinsb · Version 1.0 · [GitHub](https://gi
 1. In jinsb open **Sources** and add:
 
    ```
-   https://raw.githubusercontent.com/beinglida/DuoActionButton/main/repo/repo.json
+   https://raw.githubusercontent.com/beinglida/jinsb-tweaks-Sheldon/main/repo/repo.json
    ```
 
 2. Install **Nethud-Duo** from it, switch off **NetHUD** under **Tweaks**, and tap **Inject**.

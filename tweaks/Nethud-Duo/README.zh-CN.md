@@ -4,7 +4,7 @@
 
 在 iPhone Duo 的状态栏里，铃铛旁边显示上传和下载速度。
 
-作者 **beinglida**，基于 jinsb 的 NetHUD · 版本 1.0 · [GitHub](https://github.com/beinglida/DuoActionButton) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram 群组](https://t.me/SDKShift)
+作者 **beinglida**，基于 jinsb 的 NetHUD · 版本 1.0.1 · [GitHub](https://github.com/beinglida/jinsb-tweaks-Sheldon) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram 群组](https://t.me/SDKShift)
 
 ## 功能
 
@@ -25,7 +25,7 @@
 1. 在 jinsb 的“源”里添加：
 
    ```
-   https://raw.githubusercontent.com/beinglida/DuoActionButton/main/repo/repo.json
+   https://raw.githubusercontent.com/beinglida/jinsb-tweaks-Sheldon/main/repo/repo.json
    ```
 
 2. 从里面安装 **Nethud-Duo**，在“插件”里关闭 **NetHUD**，再点“注入”。

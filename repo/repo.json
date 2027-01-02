@@ -5,26 +5,26 @@
   {
    "id": "DuoActionButton",
    "name": "DuoActionButton",
-   "version": "1.4",
+   "version": "1.4.1",
    "author": "beinglida",
    "description": "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.",
    "section": "iPhone Duo",
    "only": "duo",
    "readyMade": true,
-   "file": "packages/DuoActionButton-1.4.json",
-   "sha256": "626fb77041192675a3f037cd6d5a021b5edb9bd0fa55de369ab6daad7ca9417a",
+   "file": "packages/DuoActionButton-1.4.1.json",
+   "sha256": "ae3df83578a43e519043247a2895607f5db3bf981ecb5123541b73aaad87418d",
    "icon": "icons/DuoActionButton.png"
   },
   {
    "id": "Nethud-Duo",
    "name": "Nethud-Duo",
-   "version": "1.0",
+   "version": "1.0.1",
    "author": "beinglida, based on NetHUD of jinsb",
    "description": "Upload and download speed in the status bar of the iPhone Duo, beside the bell. It moves, fades and turns with the status bar, and stays still while Control Center opens and closes. A long press on the bell runs an action of your choice. From NetHUD of jinsb: switch that one off before you use this.",
    "section": "iPhone Duo",
    "only": "duo",
-   "file": "packages/Nethud-Duo-1.0.json",
-   "sha256": "153e59d832a234c7507efe98238d70ae4472f0611249c6325e87be2aeb6f405a",
+   "file": "packages/Nethud-Duo-1.0.1.json",
+   "sha256": "52349802e83b76bbb775c2d259cb5c163ebf7b29fe4f061f72912662dafaef7a",
    "icon": "icons/Nethud-Duo.png"
   }
  ],

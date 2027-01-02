@@ -1,7 +1,7 @@
 {
   "id": "Nethud-Duo",
   "name": "Nethud-Duo",
-  "version": "1.0",
+  "version": "1.0.1",
   "author": "beinglida, based on NetHUD of jinsb",
   "section": "iPhone Duo",
   "only": "duo",
@@ -14,10 +14,10 @@
     {"key": "bellPress", "title": "Long press the bell", "kind": "switch", "default": true},
     {"key": "bellAction", "title": "Bell action", "kind": "choice", "default": "Flashlight", "options": ["Flashlight", "Camera", "Silent mode", "Screenshot", "Lock", "ClipLog", "App", "Shortcut", "Nothing"]},
     {"key": "bellTarget", "title": "App or shortcut for the bell", "kind": "text", "default": ""},
-    {"kind": "link", "title": "GitHub: beinglida/DuoActionButton", "url": "https://github.com/beinglida/DuoActionButton"},
+    {"kind": "link", "title": "GitHub: beinglida/jinsb-tweaks-Sheldon", "url": "https://github.com/beinglida/jinsb-tweaks-Sheldon"},
     {"kind": "link", "title": "X: @dreamer_in_ca", "url": "https://x.com/dreamer_in_ca"},
     {"kind": "link", "title": "Telegram: t.me/SDKShift", "url": "https://t.me/SDKShift"},
     {"kind": "note", "title": "The speeds sit beside the bell, or over the clock when there is no symbol. Distance from the top is for the one-line layout only. A long press on the bell runs the bell action; for \"App\" enter its name as on the Home Screen or its bundle ID, for \"Shortcut\" its name."},
-    {"kind": "note", "older": true, "title": "Author: beinglida\nX: @dreamer_in_ca\nTelegram: t.me/SDKShift\nGitHub: beinglida/DuoActionButton\nBased on NetHUD of jinsb"}
+    {"kind": "note", "older": true, "title": "Author: beinglida\nX: @dreamer_in_ca\nTelegram: t.me/SDKShift\nGitHub: beinglida/jinsb-tweaks-Sheldon\nBased on NetHUD of jinsb"}
   ]
 }
