@@ -1,7 +1,7 @@
 {
   "id": "Translate-Duo",
   "name": "Translate-Duo",
-  "version": "0.3",
+  "version": "0.4",
   "author": "beinglida",
   "section": "iPhone Duo",
   "only": "duo",
@@ -35,6 +35,15 @@
         "Deutsch",
         "Tiếng Việt"
       ]
+    },
+    {
+      "key": "glass",
+      "title": "Glass under the buttons: how opaque (%)",
+      "kind": "slider",
+      "default": 40,
+      "min": 0,
+      "max": 100,
+      "step": 5
     },
     {
       "kind": "link",

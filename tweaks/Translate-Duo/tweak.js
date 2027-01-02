@@ -167,10 +167,10 @@ function label(p) {
 
 // ---- 5. the window ---- page: the picture with the translation on it. Two fingers make it larger; or smaller, and then it is a card that
 // floats over the app, which can be used beside it: the window is only as large as the card.
-let window = null, stage = null, page = null, still = null, over = null, glow = null, status = null, spin = null, cross = null, buttons = [], by = null, both = null, sheet = null, size = [0, 0], turned = 1, turn = 0, result = [], page_ = [], used = new Set();
+let window = null, stage = null, page = null, still = null, over = null, glow = null, status = null, spin = null, cross = null, buttons = [], by = null, glass = null, both = null, sheet = null, size = [0, 0], turned = 1, turn = 0, result = [], page_ = [], used = new Set();
 let at = null, grip = null, ink = [255, 255, 255];        // at: { k: how large, x, y: where its middle is }; grip: while fingers are on it
 const color = name => cls("UIColor")[name](), LEAST = 210, MOST = 4;
-function close() { turn++; result = []; page_ = []; used = new Set(); pixels = null; grip = null; if (asking) { asking = null; safe("files", () => { drop(REQUEST); drop(ANSWER); }); } if (!window) return; const w = window; window = stage = page = still = over = glow = status = spin = cross = by = both = sheet = null; buttons = []; w.setHidden_(true); w.setWindowScene_(null); }
+function close() { turn++; result = []; page_ = []; used = new Set(); pixels = null; grip = null; if (asking) { asking = null; safe("files", () => { drop(REQUEST); drop(ANSWER); }); } if (!window) return; const w = window; window = stage = page = still = over = glow = status = spin = cross = by = glass = both = sheet = null; buttons = []; w.setHidden_(true); w.setWindowScene_(null); }
 // A rectangle of the interface as a frame of the upright display (as in ClipLog-Duo)
 function fixed([x, y, w, h], s, o) {
   const dx = x + w / 2 - s[0] / 2, dy = y + h / 2 - s[1] / 2, side = o >= 3, [cx, cy] = o === 2 ? [-dx, -dy] : o === 3 ? [-dy, dx] : o === 4 ? [dy, -dx] : [dx, dy], [W, H] = side ? [s[1], s[0]] : s, [a, b] = side ? [h, w] : [w, h];
@@ -194,7 +194,7 @@ function fingers(g, zoom) {
   const a = grip.from, k = zoom ? Math.min(MOST, Math.max(Math.min(0.9, LEAST / size[0]), a.k * scale / a.scale)) : a.k; if (!zoom && a.k === 1) return; at = { k, x: x + (a.ax - a.x) * k / a.k, y: y + (a.ay - a.y) * k / a.k }; lay();
 }
 
-// The buttons have nothing behind them: they are light or dark, by what is under them, with a little shadow of the other kind.
+// The buttons are light or dark, by what is under them, with a little shadow of the other kind.
 const shade = () => luma(ink) > 128 ? [0, 0, 0] : [255, 255, 255];
 function paint(l) { l.setTextColor_(ui(ink)); l.setShadowColor_(ui(shade(), 0.55)); l.setShadowOffset_([0, 0.7]); }
 function button(title, selector) {
@@ -202,16 +202,16 @@ function button(title, selector) {
   b.addTarget_action_forControlEvents_(stage, selector, 64); stage.addSubview_(b); return b;
 }
 function chrome(x, y, w, h, small) {             // at the edges of the display, or of the card
-  const each = Math.min(66, (w - 52) / 3), from = x + w / 2 - (each * 3 + 36) / 2, up = y + h - (small ? Math.max(34, lift * at.k) : lift); buttons.forEach((b, i) => b.setFrame_([from + i * each, up, each, 30])); if (cross) cross.setFrame_([from + each * 3, up, 36, 30]);
-  if (by) { by.setFrame_([x + w / 2 - 100, y + h - lift + 27, 200, 14]); by.setHidden_(small || !!both); } if (status) status.setFrame_([from, up, each * 3, 30]); if (spin) spin.setFrame_([x + w / 2 - 10, y + h - lift - 24, 20, 20]);
+  const tall = small || both ? 32 : 42, each = Math.min(66, (w - 64) / 3), wide = each * 3 + 36 + 16, left = x + w / 2 - wide / 2, from = left + 8, up = y + h - tall - 6; if (glass) { glass.setFrame_([left, up, wide, tall]); glass.layer().setCornerRadius_(tall / 2); }
+  buttons.forEach((b, i) => b.setFrame_([from + i * each, up + 1, each, 30])); if (cross) cross.setFrame_([from + each * 3, up + 1, 36, 30]);
+  if (by) { by.setFrame_([from, up + 28, wide - 16, 11]); by.setHidden_(small || !!both); } if (status) status.setFrame_([from + 26, up + (tall - 30) / 2, each * 3 - 26, 30]); if (spin) spin.setFrame_([from + 2, up + (tall - 20) / 2, 20, 20]);
 }
-let lift = 54;
-// With nothing behind them the buttons have to stand where the picture is quiet: the lowest such place, in the lower part of it.
-function quiet(s) {
-  let best = 54, least = Infinity; for (let up = 54; up < Math.min(260, s[1] * 0.4); up += 18) {
-    const seen = [4, 10, 15, 20, 26].flatMap(d => pixels(s[0] / 2 - 114, s[0] / 2 + 114, s[1] - up + d)), base = middle(seen), loud = seen.filter(c => apart(c, base) > 60).length / seen.length; if (loud < least - 0.01) { least = loud; best = up; ink = luma(base) > 140 ? [25, 25, 25] : [255, 255, 255]; } if (least < 0.01) break; }
-  return best;
+// The glass under the buttons: what is behind it is blurred, and over that lies a light or dark tint, as strong as the setting says.
+const tint = () => { const n = Number(pref("glass")); return Math.min(100, Math.max(0, pref("glass") === null || !Number.isFinite(n) ? 40 : n)) / 100; };
+function pane() {
+  const E = cls("UIBlurEffect"), v = cls("UIVisualEffectView").alloc().initWithEffect_(safe("blur", () => E.effectWithBlurRadius_(16)) || E.effectWithStyle_(6)); v.setClipsToBounds_(true); return v;       // (a blur without a colour of its own; else the thinnest material of iOS)
 }
+function stain() { if (!glass) return; glass.contentView().setBackgroundColor_(ui(luma(ink) > 128 ? [58, 58, 64] : [250, 250, 252], tint())); safe("rim", () => { const c = ui(ink, 0.18), l = glass.layer(); l.setBorderWidth_(0.5); l.setBorderColor_(c.CGColor()); }); }
 function shine(s) {                              // a soft light around the screen while this is open
   const v = cls("UIView").alloc().initWithFrame_([0, 0, ...s]), D = 16, [W, H] = s; v.setUserInteractionEnabled_(false);
   for (const [frame, from, to, c] of [[[0, 0, D, H], [0, 0.5], [1, 0.5], [70, 130, 255]], [[W - D, 0, D, H], [1, 0.5], [0, 0.5], [255, 150, 90]], [[0, 0, W, D], [0.5, 0], [0.5, 1], [150, 110, 255]], [[0, H - D, W, D], [0.5, 1], [0.5, 0], [70, 200, 190]]]) {
@@ -225,16 +225,17 @@ function open(scene, shot, s, o) {
   still = cls("UIImageView").alloc().initWithFrame_([0, 0, ...s]); still.setImage_(shot.image); page.addSubview_(still); over = cls("UIView").alloc().initWithFrame_([0, 0, ...s]); page.addSubview_(over);
   const pinch = cls("UIPinchGestureRecognizer").alloc().initWithTarget_action_(stage, "td_pinch:"), pan = cls("UIPanGestureRecognizer").alloc().initWithTarget_action_(stage, "td_pan:"), twice = cls("UITapGestureRecognizer").alloc().initWithTarget_action_(stage, "td_whole:"); pan.setMaximumNumberOfTouches_(1); twice.setNumberOfTapsRequired_(2); for (const g of [pinch, pan, twice]) page.addGestureRecognizer_(g);
   glow = safe("light", () => shine(s)) || null; if (glow) stage.addSubview_(glow);
+  glass = pane(); stage.addSubview_(glass); stain();
   cross = cls("UIButton").buttonWithType_(0); cross.setTintColor_(ui(ink)); cross.setImage_forState_(cls("UIImage").systemImageNamed_withConfiguration_("xmark", cls("UIImageSymbolConfiguration").configurationWithPointSize_weight_(12, 7)), 0); cross.setAccessibilityLabel_(word(17)); cross.addTarget_action_forControlEvents_(stage, "td_close:", 64); stage.addSubview_(cross);
   spin = cls("UIActivityIndicatorView").alloc().initWithActivityIndicatorStyle_(100); spin.setColor_(ui(ink)); spin.startAnimating(); stage.addSubview_(spin);
   status = cls("UILabel").alloc().initWithFrame_([0, 0, 300, 30]); status.setFont_(cls("UIFont").boldSystemFontOfSize_(14)); status.setTextAlignment_(1); status.setAdjustsFontSizeToFitWidth_(true); paint(status); status.setText_(word(0)); stage.addSubview_(status);
-  lift = 54; lay(); window.setHidden_(false);
-  const mine = turn; after(0.02, () => { if (mine !== turn) return; pixels = safe("colours", () => sampler(shot.image, s)) || null; if (!pixels) return; lift = safe("place", () => quiet(s)) || 54; lay(); if (status) { paint(status); spin.setColor_(ui(ink)); cross.setTintColor_(ui(ink)); } });
+  lay(); window.setHidden_(false);
+  const mine = turn; after(0.02, () => { if (mine !== turn) return; pixels = safe("colours", () => sampler(shot.image, s)) || null; if (!pixels) return; ink = luma(middle([44, 32, 20, 10].flatMap(d => pixels(s[0] / 2 - 120, s[0] / 2 + 120, s[1] - d)))) > 140 ? [25, 25, 25] : [255, 255, 255]; stain(); if (status) { paint(status); spin.setColor_(ui(ink)); cross.setTintColor_(ui(ink)); } });
 }
 function say(text, last) { if (!status) return; status.setText_(text); if (!last) return; spin.setHidden_(true); const mine = turn; after(2.5, () => { if (mine === turn) close(); }); }
 function finished() {
   spin.stopAnimating(); spin.setHidden_(true); status.setHidden_(true); buttons = [button(word(5), "td_swap:"), button(word(9), "td_both:"), button(word(7), "td_copy:")];
-  by = cls("UILabel").alloc().initWithFrame_([0, 0, 200, 14]); by.setText_(word(used.size > 1 ? 14 : used.has("Apple") ? 12 : 13)); by.setTextAlignment_(1); by.setFont_(cls("UIFont").systemFontOfSize_(10)); paint(by); stage.addSubview_(by); lay();
+  by = cls("UILabel").alloc().initWithFrame_([0, 0, 200, 14]); by.setText_(word(used.size > 1 ? 14 : used.has("Apple") ? 12 : 13)); by.setTextAlignment_(1); by.setFont_(cls("UIFont").systemFontOfSize_(9)); paint(by); stage.addSubview_(by); lay();
 }
 
 // ---- both pictures, side by side ---- two fingers make them larger
@@ -247,7 +248,7 @@ function compare() {
   const wide = w * 2 + GAP, fit = Math.min((w - 24) / wide, (h - 200) / h); sheet = cls("UIView").alloc().initWithFrame_([0, 0, wide, h]);
   [still.image(), image].forEach((x, i) => { const v = cls("UIImageView").alloc().initWithFrame_([i * (w + GAP), 0, w, h]); v.setImage_(x); sheet.addSubview_(v); });
   at = { k: 1, x: w / 2, y: h / 2 }; both = cls("UIScrollView").alloc().initWithFrame_([0, 0, w, h]); both.setBackgroundColor_(ui(shade())); both.setContentInsetAdjustmentBehavior_(2); both.setDelegate_(stage); both.addSubview_(sheet); both.setContentSize_([wide, h]); both.setMinimumZoomScale_(fit); both.setMaximumZoomScale_(2); both.setZoomScale_(fit);
-  const top = Math.max(0, (h - h * fit) / 2 - 10), left = Math.max(0, (w - wide * fit) / 2); both.setContentInset_([top, left, top, left]); both.setContentOffset_([-left, -top]); stage.insertSubview_belowSubview_(both, cross);
+  const top = Math.max(0, (h - h * fit) / 2 - 10), left = Math.max(0, (w - wide * fit) / 2); both.setContentInset_([top, left, top, left]); both.setContentOffset_([-left, -top]); stage.insertSubview_belowSubview_(both, glass);
   buttons[0].setHidden_(true); name(1, 10); name(2, 11); lay();
 }
 function copy() {
@@ -287,4 +288,5 @@ const Stage = newClass("TranslateDuoStage", "UIView", {
   "viewForZoomingInScrollView:": ["@24@0:8@16", () => sheet],
 });
 onPost(OPEN, () => { try { show(); } catch (e) { log("not shown: " + e); close(); } });
+onPrefs(() => { if (window) safe("glass", stain); });
 onSwitch(on => { if (!on) close(); });
