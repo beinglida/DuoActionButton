@@ -1,7 +1,7 @@
 {
   "id": "CamControl-Duo",
   "name": "CamControl-Duo",
-  "version": "0.5",
+  "version": "0.6",
   "author": "beinglida",
   "section": "iPhone Duo",
   "only": "duo",
@@ -30,6 +30,6 @@
     {"kind": "link", "title": "X: @dreamer_in_ca", "url": "https://x.com/dreamer_in_ca"},
     {"kind": "link", "title": "Telegram: t.me/SDKShift", "url": "https://t.me/SDKShift"},
     {"kind": "note", "title": "\"As in iOS\" for one press opens the camera as set in Settings; for a long press it does what iOS does. With \"Nothing\" for two presses, one press acts at once; otherwise it waits for the second one.\nFor \"App\" enter its name as on the Home Screen (Safari) or its bundle ID; a part is enough. For \"Shortcut\" enter its name."},
-    {"kind": "note", "title": "Brightness: press the button lightly and slide along it. How light is set in Settings > Camera Control > Light-Press Force. With \"My own force\" the slider sets how hard to press instead. With \"Keep pressing while sliding\" the brightness stops when you press less, and goes on when you press again. In steps of 5 % or more, every step can be felt. Feeling a finger all the time may use some battery.\nIn a camera app, and on that page of Settings, the button belongs to them."}
+    {"kind": "note", "title": "Brightness: press the button lightly and slide along it. How light is set in Settings > Camera Control > Light-Press Force. With \"My own force\" the slider sets how hard to press instead. With \"Keep pressing while sliding\" the brightness stops when you press less, and goes on when you press again. In steps of 5 % or more, every step can be felt. Feeling a finger all the time may use some battery.\nWhile a camera app is open, and on that page of Settings, all of this is off and the button works as in iOS (zoom .5x, 1x, 2x and so on)."}
   ]
 }

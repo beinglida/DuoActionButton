@@ -43,7 +43,7 @@
    "My own force": "自定义力度",
    "My own force (% of a full press)": "自定义力度（完全按下的 %）",
    "Keep pressing while sliding": "滑动时需要一直按住",
-   "Brightness: press the button lightly and slide along it. How light is set in Settings > Camera Control > Light-Press Force. With \"My own force\" the slider sets how hard to press instead. With \"Keep pressing while sliding\" the brightness stops when you press less, and goes on when you press again. In steps of 5 % or more, every step can be felt. Feeling a finger all the time may use some battery.\nIn a camera app, and on that page of Settings, the button belongs to them.": "调亮度：轻轻按住按键，再沿着它滑动。轻按的力度在“设置 > 相机控制 > 轻按力度”里调。选择“自定义力度”时，改用滑块设定的力度。打开“滑动时需要一直按住”后，松一点力亮度就停住，再按重就继续。每次变化 5% 或更多时，每一格都有震动。持续感应手指可能会多用一点电。\n在相机类 App 和那个设置页里，按键归它们使用。"
+   "Brightness: press the button lightly and slide along it. How light is set in Settings > Camera Control > Light-Press Force. With \"My own force\" the slider sets how hard to press instead. With \"Keep pressing while sliding\" the brightness stops when you press less, and goes on when you press again. In steps of 5 % or more, every step can be felt. Feeling a finger all the time may use some battery.\nWhile a camera app is open, and on that page of Settings, all of this is off and the button works as in iOS (zoom .5x, 1x, 2x and so on).": "调亮度：轻轻按住按键，再沿着它滑动。轻按的力度在“设置 > 相机控制 > 轻按力度”里调。选择“自定义力度”时，改用滑块设定的力度。打开“滑动时需要一直按住”后，松一点力亮度就停住，再按重就继续。每次变化 5% 或更多时，每一格都有震动。持续感应手指可能会多用一点电。\n打开相机类 App 时，以及在那个设置页里，这些功能会自动关闭，按键恢复 iOS 原生功能（例如滑动切换 .5x、1x、2x）。"
   }
  }
 ]

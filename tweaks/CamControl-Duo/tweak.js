@@ -11,6 +11,16 @@ const items = x => { if (!x) return []; if (Array.isArray(x)) return x; const a 
 const buttonsOf = event => { const all = event._allDynamicButtons(); return all ? Array.isArray(all) ? all : items(all.allObjects()) : []; };
 const clamp = n => Math.min(1, Math.max(0, n)), round = n => Math.round(Number(n) * 1000) / 1000;
 
+// ---- who has the button ----
+// SpringBoard keeps two lists of the scenes in front that want it: the ones that take pictures, and the ones that want every event of it
+// (-[SBCaptureHardwareButton _processZStackParticipantSettings:]). With one there, as Camera with its zoom of .5x, 1x and 2x, the button is
+// all theirs: no brightness, no actions, and this tweak does not ask for the feeling of it either.
+const any = x => { if (!x) return false; try { return Number(Array.isArray(x) ? x.length : x.count()) > 0; } catch (e) { return false; } };
+const cameraOpen = () => { try { const a = cls("SBApplicationController").sharedInstance().applicationWithBundleIdentifier_("com.apple.camera"), s = a && a.processState(); return !!s && !!s.isForeground(); } catch (e) { return false; } };
+const wanted = button => ["_foregroundCaptureSceneTargets", "_buttonEventRequestingScenes"].find(k => { try { return any(button.valueForKey_(k)); } catch (e) { return false; } }) || (cameraOpen() ? "Camera" : undefined);
+let taken = null;                                // by whom
+function whose() { const now = wanted(app().captureHardwareButton()) || null; if (now !== taken) { taken = now; log(now ? "the button is a camera's now (" + now + "): no brightness" : "the button is ours again"); } return now; }
+
 // ---- the button feels a finger while the display is on ----
 let asked = null;
 // (the iPhone Duo has two displays, and this asks for the main one: so it counts as off only when the phone is locked too)
@@ -47,6 +57,7 @@ function told(all) {
   let b = null, stage = -1, left = false;
   for (const x of all) { const phase = Number(x._phase()); if (phase > 2) { if (!x._isTouching()) left = true; } else if (phase < 2) { const s = Number(x._stage()); if (s > stage) { b = x; stage = s; } } }
   if (!b) { if (left) gone(); return; }
+  if (taken) return;
   const p = b._position(), at = Number.isFinite(p[1]) ? p[1] : p[0], force = Number(b._normalizedForce()); if (!Number.isFinite(at)) return;
   if (!heard++) log("first event: button " + b._physicalButton() + ", source " + b._physicalButtonSource());
   if (now && stage < LIGHT && Number(b._phase()) === 0) gone();       // a new touch, and the end of the last one was not heard
@@ -130,8 +141,6 @@ function run(how) {                              // "single", "double" or "hold"
 // to it with its own times. A camera app in front (or the page of Settings) gets every press: there the button is the shutter.
 const B = "SBCaptureHardwareButton", DOWN = "_handleButtonDownAtTimestamp:isAccessibilityEvent:", UP = "_handleButtonUpAtTimestamp:forDownTimestamp:isAccessibilityEvent:";
 let press = null, waiting = null, passing = false, own = false;      // the press that is down; the one that may become two; iOS has this press; our own message to iOS
-const any = x => { if (!x) return false; try { return Number(Array.isArray(x) ? x.length : x.count()) > 0; } catch (e) { return false; } };
-const wanted = self => ["_foregroundCaptureSceneTargets", "_buttonEventRequestingScenes"].find(k => { try { return any(self.valueForKey_(k)); } catch (e) { return false; } });
 const asInIOS = () => choice("single") === IOS && choice("double") === "Nothing" && choice("hold") === IOS;
 const seconds = (key, usual, least, most) => { const n = Number(pref(key)); return n >= least && n <= most ? n : usual; };
 function give(what, ...times) { own = true; try { const b = app().captureHardwareButton(); if (what === DOWN) b._handleButtonDownAtTimestamp_isAccessibilityEvent_(times[0], false); else b._handleButtonUpAtTimestamp_forDownTimestamp_isAccessibilityEvent_(times[0], times[1], false); } finally { own = false; } }
@@ -158,6 +167,7 @@ const ups = downs && hook(B, UP, (self, orig, time, down) => { if (own) return o
 if (!downs || !ups) log("not on this version of iOS: a press stays as it is");
 hook(B, "cancelHardwareButtonPress", (self, orig) => { const ours = press && !press.ios; press = null; passing = kept = false; if (!ours) orig(); });
 
-let on = true; const look = () => safe("feel", () => feel(on && pref("slide") !== false && displayOn())); look(); every(2, look);
+let on = true; const look = () => safe("feel", () => { if (on && whose()) gone(); feel(on && !taken && pref("slide") !== false && displayOn()); }); look(); every(1, look);
+let soon = false; if (!hook(B, "_processZStackParticipantSettings:", (self, orig) => { orig(); if (!soon) { soon = true; after(0, () => { soon = false; look(); }); } })) log("no word of what is in front: looked at every second");
 onSwitch(x => { on = x; safe("end", gone); now = press = waiting = null; passing = kept = false; look(); });
 onPrefs(look);

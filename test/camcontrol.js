@@ -5,9 +5,9 @@ let clock = 1e6; Date.now = () => clock;
 function run(prefs = {}, brightness = 0.5) {
   const p = { ...defaults, ...prefs }, hooks = {}, logs = [], state = { brightness, on: true, locked: false, feels: 0, buzz: 0, force: 0.1, updates: 0, seen: [] }; let sw, tick, prefsChanged, held = [], timers = [], targets = {}; const calls = [];
   const display = { brightnessLevel: () => state.brightness, setBrightnessLevel_animated_: (b, a) => { assert(b >= 0 && b <= 1 && a === false && state.updates === 1); state.brightness = b; state.seen.push(b); }, noteValueUpdatesWillBegin: () => state.updates++, noteValueUpdatesDidEnd: () => state.updates-- };
-  const classes = { UIApplication: { sharedApplication: () => ({ captureHardwareButton: () => ({ requestActiveScanningModeForReason_: () => { state.feels++; return { invalidate: () => state.feels-- }; },
+  const classes = { UIApplication: { sharedApplication: () => ({ captureHardwareButton: () => ({ valueForKey_: k => self.valueForKey_(k), requestActiveScanningModeForReason_: () => { state.feels++; return { invalidate: () => state.feels-- }; },
     _handleButtonDownAtTimestamp_isAccessibilityEvent_: (t, a) => button2.down(t, a), _handleButtonUpAtTimestamp_forDownTimestamp_isAccessibilityEvent_: (t, d, a) => button2.up(t, d, a) }), brightnessControl: () => ({ _controllerForRoute_: r => r === 1 ? display : null }) }) }, SBBacklightController: { sharedInstanceForMainDisplay: () => ({ screenIsOn: () => state.on }) }, SBLockScreenManager: { sharedInstanceForMainDisplay: () => ({ isUILocked: () => state.locked }) }, SBUIFlashlightController: { sharedInstance: () => ({ level: () => 0, setLevel_: () => calls.push("light") }) }, SBMainWorkspace: { sharedInstance: () => ({ _activateApplicationFromAccessibility_: a => calls.push("open " + a.id) }) },
-    SBApplicationController: { sharedInstance: () => ({ applicationWithBundleIdentifier_: id => id.startsWith("com.") ? { id, processState: () => null } : null, allApplications: () => [{ hasHiddenTag: () => false, bundleIdentifier: () => "com.apple.mobilesafari", displayName: () => "Safari" }] }) }, UIImpactFeedbackGenerator: { alloc: () => ({ initWithStyle_: () => ({ impactOccurred: () => state.buzz++ }) }) } };
+    SBApplicationController: { sharedInstance: () => ({ applicationWithBundleIdentifier_: id => id.startsWith("com.") ? { id, processState: () => id === "com.apple.camera" ? { isForeground: () => !!state.camera } : null } : null, allApplications: () => [{ hasHiddenTag: () => false, bundleIdentifier: () => "com.apple.mobilesafari", displayName: () => "Safari" }] }) }, UIImpactFeedbackGenerator: { alloc: () => ({ initWithStyle_: () => ({ impactOccurred: () => state.buzz++ }) }) } };
   const api = { cls: n => classes[n], pref: k => p[k] ?? null, log: (...a) => logs.push(a.join(" ")), hook: (c, s, f) => { hooks[s] = f; return true; }, every: (s, f) => { tick = f; }, onSwitch: f => { sw = f; }, onPrefs: f => { prefsChanged = f; }, after: (s, fn) => timers.push({ at: clock + s * 1000, fn }), post: n => calls.push(n) };
   new Function(...Object.keys(api), source)(...Object.values(api));
   const self = { valueForKey_: k => ({ count: () => targets[k] || 0 }) };
@@ -24,7 +24,7 @@ function run(prefs = {}, brightness = 0.5) {
   };
   const up = () => { const last = held[held.length - 1]; if (last.stage > 1) at(last.at, 1); held = [held[held.length - 1]]; held[0].phase = 3; held[0].touch = false; send(); };
   const click = (ms = 80) => { const d = clock; button2.down(d); pass(ms); button2.up(clock, d); return d; };
-  return { state, logs, at, up, calls, targets, click, pass, p, change: () => prefsChanged(), tick: () => tick(), sw: x => sw(x), press() { const n = calls.length; click(); return calls.length - n; } };
+  return { state, logs, at, up, calls, targets, click, pass, p, change: () => prefsChanged(), front() { hooks['_processZStackParticipantSettings:'](self, () => {}); pass(0); }, tick: () => tick(), sw: x => sw(x), press() { const n = calls.length; click(); return calls.length - n; } };
 }
 const near = (a, b) => assert(Math.abs(a - b) < 0.02, a + " is not " + b), slide = (r, from, to, stage) => { for (let i = 0; i <= 50; i++) r.at(from + (to - from) * i / 50, stage); };
 // touched, pressed lightly, slid up (the position falls): it stays as bright as it got, in spite of the old position of the touch
@@ -65,6 +65,13 @@ r = run({ single: "Nothing", hold: "Nothing" }); r.click(); r.click(900); r.pass
 for (const k of ["_foregroundCaptureSceneTargets", "_buttonEventRequestingScenes"]) { r = run({ single: "Flashlight", double: "Lock" }); r.targets[k] = 1; assert.strictEqual(r.press(), 2); assert(r.calls[0].startsWith("down")); }      // in a camera app it is the shutter
 r = run({ single: "Flashlight" }); r.state.on = false; r.state.locked = true; assert.strictEqual(r.press(), 2);                              // it wakes the phone
 r = run({ double: "Flashlight" }); r.click(); r.sw(false); r.pass(1000); assert.deepStrictEqual(r.calls, []);
+// a camera has the button to itself: no brightness, no feeling asked for, and back again after it
+for (const k of ["_foregroundCaptureSceneTargets", "_buttonEventRequestingScenes"]) {
+  r = run(); r.targets[k] = 1; r.front(); assert.strictEqual(r.state.feels, 0); r.at(0.2, 1); slide(r, 0.2, 0); r.up(); assert.strictEqual(r.state.brightness, 0.5); assert.strictEqual(r.state.buzz, 0); r.tick(); assert.strictEqual(r.state.feels, 0);
+  r.targets[k] = 0; r.front(); assert.strictEqual(r.state.feels, 1); r.at(0.2, 1); slide(r, 0.2, 0); near(r.state.brightness, 0.72); r.up();
+}
+r = run({ single: "Flashlight" }); r.state.camera = true; r.tick(); assert.strictEqual(r.state.feels, 0); assert.strictEqual(r.press(), 2); r.state.camera = false; r.tick(); assert.strictEqual(r.state.feels, 1);
+r = run(); r.at(0.2, 1); slide(r, 0.2, 0.1); r.state.camera = true; r.tick(); assert.strictEqual(r.state.updates, 0); const c0 = r.state.brightness; slide(r, 0.1, 0); assert.strictEqual(r.state.brightness, c0);      // it opens in the middle of a slide
 // it feels only while it is needed
 r = run(); assert.strictEqual(r.state.feels, 1); r.state.on = false; r.tick(); assert.strictEqual(r.state.feels, 1); r.state.locked = true; r.tick(); assert.strictEqual(r.state.feels, 0); r.state.on = true; r.tick(); assert.strictEqual(r.state.feels, 1); r.at(0.2, 1); slide(r, 0.2, 0); r.sw(false); assert.strictEqual(r.state.feels, 0); assert.strictEqual(r.state.updates, 0); r.sw(true); assert.strictEqual(r.state.feels, 1);
 assert(r.logs.some(l => l.startsWith("finger gone"))); assert(!r.logs.some(l => /Error/.test(l)), r.logs.join("\n"));
