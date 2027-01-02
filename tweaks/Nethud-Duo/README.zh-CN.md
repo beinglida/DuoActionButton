@@ -4,12 +4,13 @@
 
 在 iPhone Duo 的状态栏里，铃铛旁边显示上传和下载速度。
 
-作者 **beinglida**，基于 jinsb 的 NetHUD · 版本 1.0.1 · [GitHub](https://github.com/beinglida/jinsb-tweaks-Sheldon) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram 群组](https://t.me/SDKShift)
+作者 **beinglida**，基于 jinsb 的 NetHUD · 版本 1.0.2 · [GitHub](https://github.com/beinglida/jinsb-tweaks-Sheldon) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram 群组](https://t.me/SDKShift)
 
 ## 功能
 
 - **铃铛旁边**：在状态栏图标（铃铛、定位箭头等）右侧显示两行小字，没有图标时显示在时钟上方。它会跟着状态栏移动、淡出、旋转和变色，每秒更新一次。
 - **控制中心里不漂移**：打开或关闭控制中心时，网速不再漂移或卡顿。
+- **切换 App 时不闪**：每个 App 都有自己的状态栏，网速会在它显示之前放好位置。
 - **顶部单行**：另一种布局，可以调整与顶部的距离。
 - **长按铃铛**：手电筒、相机、静音模式、截屏、锁定、ClipLog、打开 App（填名称或 Bundle ID，只填一部分也可以）、运行快捷指令、无。合上或展开时，App 都在当前使用的屏幕上打开。
 - 字号 6 到 14，可选粗体。

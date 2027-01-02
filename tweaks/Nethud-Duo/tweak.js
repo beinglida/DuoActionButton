@@ -191,22 +191,44 @@ function placeNow(c, search) {
   if (icon) joinIcon(c, icon); else sitOverClock(c);
   const b = c.box, was = b.visible; if (!was) { b.visible = true; b.view.setHidden_(false); boxShow(b, true); }
 }
+// Every app has a status bar of its own, made anew when it comes to the front. When its clock appears nothing in there has a place yet: a
+// readout put in at that moment stands somewhere else, or in another colour, until the next second. So a new cluster waits for the
+// layout of its status bar, which iOS does before the first frame is shown, and is looked after there for a moment: the bell can be later
+// than the clock.
+const fresh = new Set(), YOUNG = 1500; let laying = false;
+function barOf(space) { for (let v = space, n = 0; v && n < 12; n++, v = v.superview()) if (String(v.class()) === "STUIStatusBar") return v; return null; }
+function layFresh(bar) {
+  if (laying || moving) return; laying = true; const UIView = cls("UIView"), on = UIView.areAnimationsEnabled(); if (on) UIView.setAnimationsEnabled_(false);
+  try {
+    for (const c of [...fresh]) {
+      if (bar && c.bar !== bar) continue; if (Date.now() - c.born > YOUNG || !clusters.includes(c)) { fresh.delete(c); if (c.box.visible) continue; }
+      try { c.space.layoutIfNeeded(); place(c, !c.icon); syncColor(c); c.space.layoutIfNeeded(); } catch (e) { log("new status bar: " + e); }
+    }
+  } finally { if (on) UIView.setAnimationsEnabled_(true); laying = false; }
+}
+function welcome(c) {
+  c.born = Date.now(); c.bar = barOf(c.space); if (!c.bar) { place(c, true); return; } fresh.add(c); c.bar.setNeedsLayout();
+  after(0.1, () => { if (enabled && BESIDE && fresh.has(c) && !c.box.visible) layFresh(null); });       // (should no layout have come)
+  after(YOUNG / 1000 + 0.1, () => fresh.delete(c));
+}
 let placing = false;
 function place(c, search) {             // a placement that arrives while one is running only asks for another round
   if (placing) { c.again = true; return; } placing = true;
   try { let rounds = 0; do { c.again = false; placeNow(c, search); } while (c.again && ++rounds < 3); } finally { placing = false; }
 }
 function syncColor(c) { try { const col = c.icon ? c.icon.tintColor() : c.clock.textColor(); if (col && col.isKindOfClass_(cls("UIColor"))) boxColor(c.box, col); } catch (e) {} }
-function noteStringView(view) {         // a string view of a status bar: when it is a clock, its cluster gets a readout
+function noteStringView(view, there) {         // a string view of a status bar: when it is a clock, its cluster gets a readout
   const space = view.superview(); if (!space) return;
   let c = null; for (const k of clusters) if (k.space === space) { c = k; break; }
   if (!c) {
     const t = view.text(); if (!t || !String(t).includes(":") || !view.window() || inCentre(space)) return;      // (outside a window it cannot be told whose it is: didMoveToWindow comes)
-    c = { space, clock: view, iconNatural: -1, placedAt: 0, coloredAt: 0, windowless: 0, again: false };
+    c = { space, clock: view, iconNatural: -1, placedAt: 0, coloredAt: 0, windowless: 0, again: false, born: 0, bar: null };
     for (const v of arr(space.subviews())) if (v.tag() === TAG) v.removeFromSuperview();   // a box an earlier run left
     c.box = box(space); clusters.push(c);
     log("cluster " + clusters.length + " (" + String(view.class()) + " text \"" + String(t).slice(0, 20) + "\")");
+    if (!there) { welcome(c); return; }          // (there: on the screen already, when this starts)
   }
+  if (fresh.has(c)) { if (c.box.visible) { place(c, !c.icon); syncColor(c); } return; }
   const now = Date.now();
   if (!c.clock && view.text() && String(view.text()).includes(":")) c.clock = view;
   if (view === c.clock && now - c.placedAt > 300) { c.placedAt = now; place(c, !c.icon); }       // (an indicator that is there is not searched for: that costs, and updateDuo does it every four seconds)
@@ -223,11 +245,12 @@ function prepareDuo() {
       try { if (self.window()) noteStringView(self); } catch (e) { log("status view: " + e); }
     })) log("no " + sel);
   }
+  if (!hook("STUIStatusBar", "layoutSubviews", (self, orig) => { orig(); if (fresh.size && enabled && BESIDE) layFresh(self); })) log("no layout of the status bar");
   watchCentre(); duoHooks = true;
 }
 function scan() {
   for (const v of views(VIEW)) {
-    try { noteStringView(v); } catch (e) { log("scan: " + e); }
+    try { noteStringView(v, true); } catch (e) { log("scan: " + e); }
   }
 }
 function clearDuo() {
@@ -235,7 +258,7 @@ function clearDuo() {
     leaveIcon(c);
     try { c.box.view.removeFromSuperview(); } catch (e) { log("remove: " + e); }
   }
-  clusters.length = 0;
+  clusters.length = 0; fresh.clear();
 }
 
 // ---------------- a long press on the bell ----------------
@@ -305,6 +328,7 @@ function updateDuo(up, down) {
   const all = !(++duoTicks & 3);
   if (!clusters.length) scan();
   for (const c of clusters.slice()) {
+    if (fresh.has(c) && !c.box.visible) continue;
     try {
       if (all && !c.space.window()) {
         if (++c.windowless >= 5) {

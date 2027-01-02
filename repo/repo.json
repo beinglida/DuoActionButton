@@ -30,13 +30,13 @@
   {
    "id": "Nethud-Duo",
    "name": "Nethud-Duo",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "author": "beinglida, based on NetHUD of jinsb",
    "description": "Upload and download speed in the status bar of the iPhone Duo, beside the bell. It moves, fades and turns with the status bar, and stays still while Control Center opens and closes. A long press on the bell runs an action of your choice. From NetHUD of jinsb: switch that one off before you use this.",
    "section": "iPhone Duo",
    "only": "duo",
-   "file": "packages/Nethud-Duo-1.0.1.json",
-   "sha256": "52349802e83b76bbb775c2d259cb5c163ebf7b29fe4f061f72912662dafaef7a",
+   "file": "packages/Nethud-Duo-1.0.2.json",
+   "sha256": "6d4f46b55821796aa0898e5fd8efd8162ffe9d5dbe5095dff930caa391c7bb9e",
    "icon": "icons/Nethud-Duo.png"
   }
  ],

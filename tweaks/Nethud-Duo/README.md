@@ -4,12 +4,13 @@
 
 Upload and download speed in the status bar of the iPhone Duo, beside the bell.
 
-By **beinglida**, based on NetHUD of jinsb · Version 1.0.1 · [GitHub](https://github.com/beinglida/jinsb-tweaks-Sheldon) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram group](https://t.me/SDKShift)
+By **beinglida**, based on NetHUD of jinsb · Version 1.0.2 · [GitHub](https://github.com/beinglida/jinsb-tweaks-Sheldon) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram group](https://t.me/SDKShift)
 
 ## Features
 
 - **Beside the bell**: two short lines to the right of the symbol in the status bar (bell, location arrow, ...), or over the clock when there is no symbol. They move, fade and turn with the status bar and take its colour. New once a second.
 - **Still in Control Center**: the readout no longer drifts or stutters while Control Center opens and closes.
+- **No flash between apps**: every app has a status bar of its own; the readout is in place before it is shown.
 - **One line at the top**: the other layout, with its distance from the top edge.
 - **Long press on the bell**: flashlight, camera, silent mode, screenshot, lock, ClipLog, an app (by name or bundle ID, a part is enough), a shortcut, or nothing. Apps open on the display in use, folded or unfolded.
 - Text size from 6 to 14, bold or not.

@@ -1,7 +1,7 @@
 {
   "id": "Nethud-Duo",
   "name": "Nethud-Duo",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "beinglida, based on NetHUD of jinsb",
   "section": "iPhone Duo",
   "only": "duo",
