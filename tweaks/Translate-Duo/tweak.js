@@ -226,11 +226,13 @@ function chrome(x, y, w, h, small) {             // at the edges of the display,
 const setting = () => { const v = pref("glass"), n = Number(v); return v === null || !Number.isFinite(n) ? 40 : Math.min(100, Math.max(0, n)); }, GLASS = folder + "/glass.json";
 let slid = safe("glass", () => { const d = folder && cls("NSData").dataWithContentsOfFile_(GLASS), v = d && JSON.parse(String(cls("NSString").alloc().initWithData_encoding_(d, 4))); return v && v.value >= 0 && v.value <= 100 ? v : null; }) || null;
 const opaque = () => slid && slid.base === setting() ? slid.value : setting();
+// The blur grows slowly: 0.5 at 20 %, 1.5 at 40, 3.5 at 60, 10 at 100, and none at 0. (From about 5 on nothing behind it can be made out any
+// more, and the glass looks solid however thin the tint is: with 10 at 20 %, as it was, the setting seemed to do nothing.)
 let radius = -1;
 function pane() { radius = -1; const v = cls("UIVisualEffectView").alloc().initWithEffect_(null); v.setClipsToBounds_(true); return v; }
 function stain() {
-  if (!glass) return; const t = opaque() / 100, r = Math.round(3 + 17 * Math.min(1, t * 2)), E = cls("UIBlurEffect");
-  if (r !== radius) { radius = r; glass.setEffect_(safe("blur", () => E.effectWithBlurRadius_(r)) || E.effectWithStyle_(6)); }       // (a blur without a colour of its own; else the thinnest material of iOS)
+  if (!glass) return; const t = opaque() / 100, r = Math.round(20 * t * t) / 2, E = cls("UIBlurEffect");
+  if (r !== radius) { radius = r; glass.setEffect_(r ? safe("blur", () => E.effectWithBlurRadius_(r)) || E.effectWithStyle_(6) : null); }       // (a blur without a colour of its own; else the thinnest material of iOS)
   glass.contentView().setBackgroundColor_(ui(luma(ink) > 128 ? [82, 82, 92] : [250, 250, 252], t)); safe("rim", () => { const c = ui(ink, 0.1 + 0.25 * t), l = glass.layer(); l.setBorderWidth_(0.5); l.setBorderColor_(c.CGColor()); });
 }
 let held = null;

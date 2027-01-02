@@ -55,6 +55,8 @@ r = run({ lines: page }); r.post(); r.go(2); finger(r, 9); assert.deepStrictEqua
 r = run({ lines: page, o: 3, size: [800, 400] }); r.post(); r.go(2); finger(r, 0.5, [400, 200]); assert.deepStrictEqual(frame(r), [100, 200, 200, 400]); r.own()["td_close:"][1](); assert(!r.shown());       // turned: the frame is that of the upright display
 // the glass: at the lowest edge, as opaque as set, and it follows the setting while it is open
 r = run({ lines: page, prefs: { glass: 70 } }); r.post(); r.go(2); { const { v, inside } = r.panes[0], f = v.$setFrame_[0]; assert.strictEqual(f[1] + f[3], 794); assert.strictEqual(inside.$setBackgroundColor_[0].c[3], 0.7); const last = v.$setEffect_[0]; r.set("glass", 0); assert.strictEqual(inside.$setBackgroundColor_[0].c[3], 0); assert.notStrictEqual(v.$setEffect_[0], last);
+  // what is behind it stays visible while the glass is thin: no blur at 0, little at 20, and it only grows
+  assert.strictEqual(v.$setEffect_[0], null); const blurs = [20, 40, 60, 80, 100].map(n => { r.set("glass", n); return Number(v.$setEffect_[0].slice(5)); }); assert.deepStrictEqual(blurs, [0.5, 1.5, 3.5, 6.5, 10]); r.set("glass", 0);
   // a finger along the buttons: at once, kept for the next time and after a respring, until the setting changes
   const shown = () => inside.$setBackgroundColor_[0].c[3], drag = (...xs) => { let state = 1, x = 0; const g = { state: () => state, translationInView_: () => [x, 0] }, tell = () => r.own()["td_glass:"][1](0, 0, g); tell(); state = 2; for (x of xs) tell(); state = 3; tell(); };
   drag(45); assert.strictEqual(shown(), 0.25); drag(90, 900); assert.strictEqual(shown(), 1); drag(-36); assert.strictEqual(shown(), 0.8); const kept = [...r.disk.entries()]; assert.strictEqual(kept.length, 1);
