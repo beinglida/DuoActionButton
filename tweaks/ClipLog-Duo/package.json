@@ -1,0 +1,23 @@
+{
+  "id": "ClipLog-Duo",
+  "name": "ClipLog-Duo",
+  "version": "1.0",
+  "author": "beinglida, based on ClipLog of jinsb",
+  "section": "iPhone Duo",
+  "only": "duo",
+  "description": "A history of what you copied, text and images, in a panel over any app. Opens with a long swipe up that starts on the keyboard, or with the action \"ClipLog\" of DuoActionButton. Answers the \"Allow Paste\" question of iOS for you, if you want that. From ClipLog of jinsb: switch that one off before you use this.",
+  "prefs": [
+    {"key": "allow", "title": "When iOS asks to allow the paste", "kind": "choice", "default": "Show the question", "options": ["Show the question", "Always allow", "Never allow"]},
+    {"key": "open", "title": "Opens with a swipe up", "kind": "choice", "default": "On the keyboard", "options": ["On the keyboard", "At the right edge", "At the left edge", "Off"]},
+    {"key": "images", "title": "Keep images", "kind": "switch", "default": true},
+    {"key": "paste", "title": "Paste at once", "kind": "switch", "default": true},
+    {"key": "late", "title": "Save only when the list opens", "kind": "switch", "default": false},
+    {"key": "items", "title": "Entries kept", "kind": "slider", "default": 100, "min": 20, "max": 300, "step": 10},
+    {"key": "pause", "title": "Pause and erase the list", "kind": "switch", "default": false},
+    {"kind": "link", "title": "GitHub: beinglida/jinsb-tweaks-Sheldon", "url": "https://github.com/beinglida/jinsb-tweaks-Sheldon"},
+    {"kind": "link", "title": "X: @dreamer_in_ca", "url": "https://x.com/dreamer_in_ca"},
+    {"kind": "link", "title": "Telegram: t.me/SDKShift", "url": "https://t.me/SDKShift"},
+    {"kind": "note", "title": "Tap an entry to copy it again; swipe it for favourites and delete. Everything copied is kept, passwords and what comes from your Mac too, unless the app marks it as secret. The list stays on this device and outlasts the tweak: before you remove it, switch on \"Pause and erase the list\"."},
+    {"kind": "note", "older": true, "title": "Author: beinglida\nX: @dreamer_in_ca\nTelegram: t.me/SDKShift\nGitHub: beinglida/jinsb-tweaks-Sheldon\nBased on ClipLog of jinsb"}
+  ]
+}

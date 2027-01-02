@@ -1,6 +1,6 @@
 {
  "name": "beinglida",
- "description": "Tweaks for the iPhone Duo: DuoActionButton, Nethud-Duo and 2nd-Duo.",
+ "description": "Tweaks for the iPhone Duo: DuoActionButton, Nethud-Duo, 2nd-Duo and ClipLog-Duo.",
  "packages": [
   {
    "id": "2nd-Duo",
@@ -13,6 +13,18 @@
    "file": "packages/2nd-Duo-1.0.json",
    "sha256": "527b31327c8f5c7a391d3dbf2a77d053cf18df9bd26ee3be86f3a2abcc1db594",
    "icon": "icons/2nd-Duo.png"
+  },
+  {
+   "id": "ClipLog-Duo",
+   "name": "ClipLog-Duo",
+   "version": "1.0",
+   "author": "beinglida, based on ClipLog of jinsb",
+   "description": "A history of what you copied, text and images, in a panel over any app. Opens with a long swipe up that starts on the keyboard, or with the action \"ClipLog\" of DuoActionButton. Answers the \"Allow Paste\" question of iOS for you, if you want that. From ClipLog of jinsb: switch that one off before you use this.",
+   "section": "iPhone Duo",
+   "only": "duo",
+   "file": "packages/ClipLog-Duo-1.0.json",
+   "sha256": "a167420ef83c6b4b21d6913860e68dde1f0b4377bc51c86da4919866f5e2d911",
+   "icon": "icons/ClipLog-Duo.png"
   },
   {
    "id": "DuoActionButton",
