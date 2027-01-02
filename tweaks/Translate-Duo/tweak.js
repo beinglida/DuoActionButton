@@ -44,17 +44,19 @@ function sceneNow() {
   const all = items(app().connectedScenes().allObjects()).filter(s => s.isKindOfClass_(cls("UIWindowScene"))); return all.find(s => s.activationState() === 0) || all[0] || null;
 }
 function orientation() { let o = 1; try { o = Number(app().activeInterfaceOrientation()); } catch (e) { } return o >= 1 && o <= 4 ? o : 1; }
+// Three bytes of the memory at an address, as a number (the lowest first).
+function three(at) { const T = __jinsb.tools, t = String(T.wrap(T.nativeAt(T.mo(T.CLASS("NSData"), "dataWithBytes:length:", at, 3n).p)).base64EncodedStringWithOptions_(0)), n = [...t].map(c => "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".indexOf(c)), v = n[0] << 18 | n[1] << 12 | n[2] << 6 | n[3]; return v >> 16 | v & 0xff00 | (v & 255) << 16; }
 // What iOS tells every process about the whole phone: 1, 0, or null when it cannot be read. (The iPhone Duo has two displays, and the objects
 // of SpringBoard "for the main display" know the outer one alone: after a respring that one stays locked while the phone is used open.)
 const tokens = {};
-function told_(name) {
+function told_(name, number) {       // (number: the value itself)
   try {
     const T = __jinsb.tools, room = C_("calloc", 2n, 8n); try {
       if (tokens[name] === undefined) {
         tokens[name] = null; for (let i = 0; i < 3 && !tokens[name]; i++) { if (C_("notify_register_check", T.mem(name), room) & 0xffffffffn) return null;       // (a token of 0 cannot be passed on: another one)
-          const t = String(T.wrap(T.nativeAt(T.mo(T.CLASS("NSData"), "dataWithBytes:length:", room, 3n).p)).base64EncodedStringWithOptions_(0)), n = [...t].map(c => "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".indexOf(c)), v = n[0] << 18 | n[1] << 12 | n[2] << 6 | n[3]; tokens[name] = v >> 16 | v & 0xff00 | (v & 255) << 16; }
+          tokens[name] = three(room); }
       }
-      if (!tokens[name]) return null; C_("memset", room, 0n, 16n); if (C_("notify_get_state", BigInt(tokens[name]), room) & 0xffffffffn) return null; return C_("memcmp", room, room + 8n, 8n) & 0xffffffffn ? 1 : 0;
+      if (!tokens[name]) return null; C_("memset", room, 0n, 16n); if (C_("notify_get_state", BigInt(tokens[name]), room) & 0xffffffffn) return null; if (number) return three(room); return C_("memcmp", room, room + 8n, 8n) & 0xffffffffn ? 1 : 0;
     } finally { C_("free", room); }
   } catch (e) { return null; }
 }
@@ -223,7 +225,9 @@ function chrome(x, y, w, h, small) {             // at the edges of the display,
 }
 // The glass under the buttons: what is behind it is blurred, and over that lies a light or dark tint. How much of both: the setting, or what
 // a finger that slides along the buttons chose since (kept in a file: jinsb passes a setting on only after an Inject). The later one counts.
-const setting = () => { const v = pref("glass"), n = Number(v); return v === null || !Number.isFinite(n) ? 40 : Math.min(100, Math.max(0, n)); }, GLASS = folder + "/glass.json";
+// jinsb-Duo also says a changed setting to the whole phone (a hundred times the value, and 1), which needs no Inject: that one counts until jinsb hands over its settings.
+const LIVE = "com.beinglida.setting.Translate-Duo.glass"; let live = null;
+const setting = () => { const v = live === null ? pref("glass") : live, n = Number(v); return v === null || !Number.isFinite(n) ? 40 : Math.min(100, Math.max(0, n)); }, GLASS = folder + "/glass.json";
 let slid = safe("glass", () => { const d = folder && cls("NSData").dataWithContentsOfFile_(GLASS), v = d && JSON.parse(String(cls("NSString").alloc().initWithData_encoding_(d, 4))); return v && v.value >= 0 && v.value <= 100 ? v : null; }) || null;
 const opaque = () => slid && slid.base === setting() ? slid.value : setting();
 // The blur grows slowly: 0.5 at 20 %, 1.5 at 40, 3.5 at 60, 10 at 100, and none at 0. (From about 5 on nothing behind it can be made out any
@@ -319,5 +323,6 @@ const Stage = newClass("TranslateDuoStage", "UIView", {
   "viewForZoomingInScrollView:": ["@24@0:8@16", () => sheet],
 });
 onPost(OPEN, () => { try { show(); } catch (e) { log("not shown: " + e); close(); } });
-onPrefs(() => { if (window) safe("glass", stain); });
+onPrefs(() => { live = null; if (window) safe("glass", stain); });
+told_(LIVE, true); onPost(LIVE, () => { const n = told_(LIVE, true); if (!n) return; live = (n - 1) / 100; if (window) safe("glass", stain); });
 onSwitch(on => { if (!on) close(); });
