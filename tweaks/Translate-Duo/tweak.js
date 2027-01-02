@@ -239,7 +239,14 @@ function stain() {
   if (r !== radius) { radius = r; glass.setEffect_(r ? safe("blur", () => E.effectWithBlurRadius_(r)) || E.effectWithStyle_(6) : null); }       // (a blur without a colour of its own; else the thinnest material of iOS)
   glass.contentView().setBackgroundColor_(ui(luma(ink) > 128 ? [82, 82, 92] : [250, 250, 252], t)); safe("rim", () => { const c = ui(ink, 0.1 + 0.25 * t), l = glass.layer(); l.setBorderWidth_(0.5); l.setBorderColor_(c.CGColor()); });
 }
-let held = null;
+let held = null, due = false;
+// The setting has changed. What is on the screen gets a new pane, as if it were opened again, and from a timer: the message comes from jinsb in the middle
+// of whatever SpringBoard does, and what is drawn right then may not show before something else is.
+function changed() {
+  if (slid && slid.base !== setting()) { slid = null; safe("glass", () => drop(GLASS)); }       // (the setting is the later choice now, also when it comes back to where it was)
+  log("glass " + opaque() + " %" + (window ? "" : ", from the next opening on")); if (due || !window) return; due = true;
+  after(0.02, () => { due = false; if (!window || !glass) return; safe("glass", () => { if (held !== null) { stain(); return; } const old = glass; glass = pane(); stage.insertSubview_belowSubview_(glass, old); old.removeFromSuperview(); slides(glass); stain(); lay(); }); });
+}
 function along(g) {                              // a finger slides along the buttons: to the right the glass gets denser. The number shows in the middle
   const state = Number(g.state()), x = Number(g.translationInView_(stage)[0]); if (state === 1) { held = opaque(); return; } if (held === null) return;
   if (state === 2) { const value = Math.round(Math.min(100, Math.max(0, held + x / 1.8))); slid = { value, base: setting() }; stain(); if (buttons.length) name(1, value + " %"); return; }
@@ -323,6 +330,7 @@ const Stage = newClass("TranslateDuoStage", "UIView", {
   "viewForZoomingInScrollView:": ["@24@0:8@16", () => sheet],
 });
 onPost(OPEN, () => { try { show(); } catch (e) { log("not shown: " + e); close(); } });
-onPrefs(() => { live = null; if (window) safe("glass", stain); });
-told_(LIVE, true); onPost(LIVE, () => { const n = told_(LIVE, true); if (!n) return; live = (n - 1) / 100; if (window) safe("glass", stain); });
+let was_ = setting(); const follow = () => { const n = setting(); if (n !== was_) { was_ = n; changed(); } };
+onPrefs(() => { live = null; follow(); });
+told_(LIVE, true); onPost(LIVE, () => { const n = told_(LIVE, true); if (!n) return; live = (n - 1) / 100; follow(); });
 onSwitch(on => { if (!on) close(); });
