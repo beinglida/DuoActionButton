@@ -126,6 +126,7 @@ const ACTIONS = {
   "Screenshot": () => app().takeScreenshot(),
   "Lock": () => app()._simulateLockButtonPress(),
   "ClipLog": () => post("com.34306.cliplog.toggle"),                  // (the tweak ClipLog of jinsb has to be on)
+  "Translate screen": () => post("com.beinglida.translate.toggle"),   // (the tweak Translate-Duo has to be on)
   "App": what => { const id = what && bundleID(what); if (id) openApp(id); },
   "Shortcut": what => { if (what) openURL("shortcuts://run-shortcut?name=" + encodeURIComponent(what)); },
 };

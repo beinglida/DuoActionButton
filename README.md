@@ -12,6 +12,8 @@ By **beinglida** · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram
 | <img src="tweaks/Nethud-Duo/icon.png" width="48" alt=""> | **[Nethud-Duo](tweaks/Nethud-Duo/README.md)** | Upload and download speed beside the bell, still while Control Center moves, with an action for a long press on the bell |
 | <img src="tweaks/2nd-Duo/icon.png" width="48" alt=""> | **[2nd-Duo](tweaks/2nd-Duo/README.md)** | The date under the clock, with formats, sizes and weight of your own |
 | <img src="tweaks/ClipLog-Duo/icon.png" width="48" alt=""> | **[ClipLog-Duo](tweaks/ClipLog-Duo/README.md)** | A history of what you copied, text and images, over any app; can answer the "Allow Paste" question for you |
+| <img src="tweaks/CamControl-Duo/icon.png" width="48" alt=""> | **CamControl-Duo** | Camera Control your way: one press, two presses and a long press run an action, a light press with a slide sets the brightness. For trying |
+| <img src="tweaks/Translate-Duo/icon.png" width="48" alt=""> | **Translate-Duo** | Translates the screen in its place, opened with the action "Translate screen" of CamControl-Duo. Text that Apple does not translate goes to Google, unless you choose "Only Apple"; Apple's translation needs the app jinsb-Duo. For trying |
 
 All have their settings in 9 languages, English by default.
 

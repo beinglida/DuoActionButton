@@ -1,6 +1,6 @@
 {
  "name": "beinglida",
- "description": "Tweaks for the iPhone Duo: DuoActionButton, Nethud-Duo, 2nd-Duo and ClipLog-Duo.",
+ "description": "Tweaks for the iPhone Duo: DuoActionButton, Nethud-Duo, 2nd-Duo, ClipLog-Duo, CamControl-Duo and Translate-Duo.",
  "packages": [
   {
    "id": "2nd-Duo",
@@ -17,13 +17,13 @@
   {
    "id": "CamControl-Duo",
    "name": "CamControl-Duo",
-   "version": "0.7",
+   "version": "0.8",
    "author": "beinglida",
    "description": "Camera Control of the iPhone Duo, your way: one press, two presses and a long press each do what you choose, and a light press with a slide sets the brightness of the display. A version for trying.",
    "section": "iPhone Duo",
    "only": "duo",
-   "file": "packages/CamControl-Duo-0.7.json",
-   "sha256": "1afec2522d676d8d083a9d95c5335566af9fff71687ffc010b1f5bf02b13d8a0",
+   "file": "packages/CamControl-Duo-0.8.json",
+   "sha256": "2dc81b2cbb0727e17d68acf69c4e4b6d77cfc5701e2d83cd013630d50c8296d0",
    "icon": "icons/CamControl-Duo.png"
   },
   {
@@ -62,6 +62,18 @@
    "file": "packages/Nethud-Duo-1.0.2.json",
    "sha256": "6d4f46b55821796aa0898e5fd8efd8162ffe9d5dbe5095dff930caa391c7bb9e",
    "icon": "icons/Nethud-Duo.png"
+  },
+  {
+   "id": "Translate-Duo",
+   "name": "Translate-Duo",
+   "version": "0.3",
+   "author": "beinglida",
+   "description": "Translates what is on the screen, in its place, without leaving the app. Open it with the action \"Translate screen\" of CamControl-Duo. Apple's translation on this iPhone comes first; what it cannot do goes to Google, if you allow that. Shows the original and the translation side by side too. A version for trying.",
+   "section": "iPhone Duo",
+   "only": "duo",
+   "file": "packages/Translate-Duo-0.3.json",
+   "sha256": "acb85df5dff7c26c0fe46676dc99ae9dc3370abd07d51a1114d5c399f5de094a",
+   "icon": "icons/Translate-Duo.png"
   }
  ],
  "icon": "icon.png"

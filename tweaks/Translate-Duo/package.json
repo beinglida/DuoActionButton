@@ -1,0 +1,62 @@
+{
+  "id": "Translate-Duo",
+  "name": "Translate-Duo",
+  "version": "0.3",
+  "author": "beinglida",
+  "section": "iPhone Duo",
+  "only": "duo",
+  "description": "Translates what is on the screen, in its place, without leaving the app. Open it with the action \"Translate screen\" of CamControl-Duo. Apple's translation on this iPhone comes first; what it cannot do goes to Google, if you allow that. Shows the original and the translation side by side too. A version for trying.",
+  "prefs": [
+    {
+      "key": "engine",
+      "title": "Translated by",
+      "kind": "choice",
+      "default": "Apple, then Google",
+      "options": [
+        "Apple, then Google",
+        "Only Apple",
+        "Only Google"
+      ]
+    },
+    {
+      "key": "target",
+      "title": "Translate into",
+      "kind": "choice",
+      "default": "Language of the iPhone",
+      "options": [
+        "Language of the iPhone",
+        "English",
+        "简体中文",
+        "繁體中文",
+        "日本語",
+        "한국어",
+        "Español",
+        "Français",
+        "Deutsch",
+        "Tiếng Việt"
+      ]
+    },
+    {
+      "kind": "link",
+      "title": "X: @dreamer_in_ca",
+      "url": "https://x.com/dreamer_in_ca"
+    },
+    {
+      "kind": "link",
+      "title": "Telegram: t.me/SDKShift",
+      "url": "https://t.me/SDKShift"
+    },
+    {
+      "kind": "note",
+      "title": "In the settings of CamControl-Duo give \"Translate screen\" to one press, two presses or a long press. The cross, or the button again, closes it. Two fingers make the picture larger, or smaller: then it is a card that you can move with one finger, and the app beside it can be used. Two taps make it whole again. \"Original\" shows what was there before; \"Both\" shows the two pictures side by side."
+    },
+    {
+      "kind": "note",
+      "title": "Apple: download the languages first, in the Translate app, both the one you read and the one you want. jinsb-Duo has to go on in the background after Inject: it does the work."
+    },
+    {
+      "kind": "note",
+      "title": "Google: the picture of the screen stays on the iPhone, but the text that Apple could not translate goes to Google (translate.googleapis.com). Choose \"Only Apple\" and nothing is sent. The address is not an official service of Google for apps: it can stop working, or refuse too many requests."
+    }
+  ]
+}

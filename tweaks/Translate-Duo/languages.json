@@ -1,0 +1,29 @@
+[
+ {
+  "name": "简体中文",
+  "code": "zh-Hans",
+  "strings": {
+   "Language": "语言",
+   "Author": "作者",
+   "Translate into": "翻译成",
+   "Language of the iPhone": "跟随 iPhone 语言",
+   "English": "English",
+   "简体中文": "简体中文",
+   "繁體中文": "繁體中文",
+   "日本語": "日本語",
+   "한국어": "한국어",
+   "Español": "Español",
+   "Français": "Français",
+   "Deutsch": "Deutsch",
+   "Tiếng Việt": "Tiếng Việt",
+   "Translates what is on the screen, in its place, without leaving the app. Open it with the action \"Translate screen\" of CamControl-Duo. Apple's translation on this iPhone comes first; what it cannot do goes to Google, if you allow that. Shows the original and the translation side by side too. A version for trying.": "在原位置翻译屏幕上的内容，不用离开当前 App。用 CamControl-Duo 的“翻译屏幕”动作打开。优先用 iPhone 本机的 Apple 翻译；它翻不了的，在你允许时交给 Google。也可以并排对照原图和译图。试用版。",
+   "Translated by": "翻译服务",
+   "Apple, then Google": "Apple 优先，Google 备用",
+   "Only Apple": "仅 Apple",
+   "Only Google": "仅 Google",
+   "Apple: download the languages first, in the Translate app, both the one you read and the one you want. jinsb-Duo has to go on in the background after Inject: it does the work.": "Apple：请先在“翻译”App 中下载语言，原文和译文的语言都要下载。注入后 jinsb-Duo 需要留在后台，翻译由它完成。",
+   "Google: the picture of the screen stays on the iPhone, but the text that Apple could not translate goes to Google (translate.googleapis.com). Choose \"Only Apple\" and nothing is sent. The address is not an official service of Google for apps: it can stop working, or refuse too many requests.": "Google：屏幕截图只留在 iPhone 上，但 Apple 没能翻译的文字会发送给 Google（translate.googleapis.com）。选“仅 Apple”则不会发送任何内容。这不是 Google 面向 App 的正式服务，可能失效，也可能在请求过多时拒绝。",
+   "In the settings of CamControl-Duo give \"Translate screen\" to one press, two presses or a long press. The cross, or the button again, closes it. Two fingers make the picture larger, or smaller: then it is a card that you can move with one finger, and the app beside it can be used. Two taps make it whole again. \"Original\" shows what was there before; \"Both\" shows the two pictures side by side.": "在 CamControl-Duo 的设置里，把“翻译屏幕”分配给按一下、按两下或长按。点 ✕ 或再按一次按钮即可关闭。双指可放大画面；缩小则变成悬浮卡片，单指可拖动，旁边的 App 可以照常使用；双击恢复全屏。“原文”查看翻译前的画面，“对照”并排显示两张图。"
+  }
+ }
+]

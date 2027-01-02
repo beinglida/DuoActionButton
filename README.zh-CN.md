@@ -12,6 +12,8 @@ iPhone Duo 的插件合集，作为 [jinsb](https://github.com/34306/jinsb) 的�
 | <img src="tweaks/Nethud-Duo/icon.png" width="48" alt=""> | **[Nethud-Duo](tweaks/Nethud-Duo/README.zh-CN.md)** | 在铃铛旁边显示上传和下载速度，打开或关闭控制中心时不漂移，长按铃铛可以执行自选动作 |
 | <img src="tweaks/2nd-Duo/icon.png" width="48" alt=""> | **[2nd-Duo](tweaks/2nd-Duo/README.zh-CN.md)** | 在时钟下面显示日期，格式、字号和粗细都可以调整 |
 | <img src="tweaks/ClipLog-Duo/icon.png" width="48" alt=""> | **[ClipLog-Duo](tweaks/ClipLog-Duo/README.zh-CN.md)** | 保存复制过的文字和图片，在任何 App 上方查看；可以自动回答“允许粘贴”询问 |
+| <img src="tweaks/CamControl-Duo/icon.png" width="48" alt=""> | **CamControl-Duo** | 自定义相机控制按钮：按一下、按两下、长按各执行一个动作，轻按并滑动调亮度。试用版 |
+| <img src="tweaks/Translate-Duo/icon.png" width="48" alt=""> | **Translate-Duo** | 在原位置翻译屏幕，用 CamControl-Duo 的“翻译屏幕”动作打开。Apple 没翻译的文字会发送给 Google，除非选择“仅 Apple”；Apple 翻译需要 jinsb-Duo。试用版 |
 
 所有插件的设置页都有 9 种语言，默认英文。
 
