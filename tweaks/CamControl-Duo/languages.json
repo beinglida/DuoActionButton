@@ -23,7 +23,6 @@
    "Vibrate while sliding": "滑动时震动",
    "Write measurements to the log": "把测量数据写进日志",
    "\"As in iOS\" for one press opens the camera as set in Settings; for a long press it does what iOS does. With \"Nothing\" for two presses, one press acts at once; otherwise it waits for the second one.\nFor \"App\" enter its name as on the Home Screen (Safari) or its bundle ID; a part is enough. For \"Shortcut\" enter its name.": "“按一下”设为“与 iOS 相同”时，会像平时一样打开相机；“长按”设为“与 iOS 相同”时，执行 iOS 原本的动作。“连按两下”设为“无”时，按一下会立即执行，否则会先等第二下。\n选择“App”时填写桌面上显示的名称（Safari）或 Bundle ID，只填一部分也可以。选择“快捷指令”时填写其名称。",
-   "Brightness: press the button lightly and slide along it. How light is set in Settings > Camera Control > Light-Press Force. In steps of 5 % or more, every step can be felt. Feeling a finger all the time may use some battery.\nIn a camera app, and on that page of Settings, the button belongs to them.": "调亮度：轻轻按住按键，再沿着它滑动。轻按的力度在“设置 > 相机控制 > 轻按力度”里调。每次变化 5% 或更多时，每一格都有震动。持续感应手指可能会多用一点电。\n在相机类 App 和那个设置页里，按键归它们使用。",
    "Camera Control of the iPhone Duo, your way: one press, two presses and a long press each do what you choose, and a light press with a slide sets the brightness of the display. A version for trying.": "自定义 iPhone Duo 的相机控制按键：按一下、连按两下、长按各执行一个你选的功能；轻按并滑动可以调节屏幕亮度。测试版。",
    "Nothing": "无",
    "Flashlight": "手电筒",
@@ -40,7 +39,11 @@
    "Strong": "强",
    "Very strong": "很强",
    "A light press": "轻按",
-   "A touch": "触碰"
+   "A touch": "触碰",
+   "My own force": "自定义力度",
+   "My own force (% of a full press)": "自定义力度（完全按下的 %）",
+   "Keep pressing while sliding": "滑动时需要一直按住",
+   "Brightness: press the button lightly and slide along it. How light is set in Settings > Camera Control > Light-Press Force. With \"My own force\" the slider sets how hard to press instead. With \"Keep pressing while sliding\" the brightness stops when you press less, and goes on when you press again. In steps of 5 % or more, every step can be felt. Feeling a finger all the time may use some battery.\nIn a camera app, and on that page of Settings, the button belongs to them.": "调亮度：轻轻按住按键，再沿着它滑动。轻按的力度在“设置 > 相机控制 > 轻按力度”里调。选择“自定义力度”时，改用滑块设定的力度。打开“滑动时需要一直按住”后，松一点力亮度就停住，再按重就继续。每次变化 5% 或更多时，每一格都有震动。持续感应手指可能会多用一点电。\n在相机类 App 和那个设置页里，按键归它们使用。"
   }
  }
 ]

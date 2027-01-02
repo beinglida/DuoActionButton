@@ -1,7 +1,7 @@
 {
   "id": "CamControl-Duo",
   "name": "CamControl-Duo",
-  "version": "0.4",
+  "version": "0.5",
   "author": "beinglida",
   "section": "iPhone Duo",
   "only": "duo",
@@ -19,7 +19,9 @@
     {"key": "strength", "title": "Vibration strength", "kind": "choice", "default": "Strong", "options": ["Light", "Medium", "Strong", "Very strong"]},
     {"key": "slide", "title": "Slide to set the brightness", "kind": "switch", "default": true},
     {"key": "step", "title": "Brightness changes in steps of (%)", "kind": "slider", "default": 1, "min": 1, "max": 25, "step": 1},
-    {"key": "start", "title": "A slide starts with", "kind": "choice", "default": "A light press", "options": ["A light press", "A touch"]},
+    {"key": "start", "title": "A slide starts with", "kind": "choice", "default": "A light press", "options": ["A light press", "My own force", "A touch"]},
+    {"key": "force", "title": "My own force (% of a full press)", "kind": "slider", "default": 40, "min": 10, "max": 90, "step": 5},
+    {"key": "keep", "title": "Keep pressing while sliding", "kind": "switch", "default": false},
     {"key": "speed", "title": "Speed of the slide", "kind": "slider", "default": 1, "min": 0.5, "max": 3, "step": 0.1},
     {"key": "reverse", "title": "Other direction", "kind": "switch", "default": false},
     {"key": "vibrate", "title": "Vibrate while sliding", "kind": "switch", "default": true},
@@ -28,6 +30,6 @@
     {"kind": "link", "title": "X: @dreamer_in_ca", "url": "https://x.com/dreamer_in_ca"},
     {"kind": "link", "title": "Telegram: t.me/SDKShift", "url": "https://t.me/SDKShift"},
     {"kind": "note", "title": "\"As in iOS\" for one press opens the camera as set in Settings; for a long press it does what iOS does. With \"Nothing\" for two presses, one press acts at once; otherwise it waits for the second one.\nFor \"App\" enter its name as on the Home Screen (Safari) or its bundle ID; a part is enough. For \"Shortcut\" enter its name."},
-    {"kind": "note", "title": "Brightness: press the button lightly and slide along it. How light is set in Settings > Camera Control > Light-Press Force. In steps of 5 % or more, every step can be felt. Feeling a finger all the time may use some battery.\nIn a camera app, and on that page of Settings, the button belongs to them."}
+    {"kind": "note", "title": "Brightness: press the button lightly and slide along it. How light is set in Settings > Camera Control > Light-Press Force. With \"My own force\" the slider sets how hard to press instead. With \"Keep pressing while sliding\" the brightness stops when you press less, and goes on when you press again. In steps of 5 % or more, every step can be felt. Feeling a finger all the time may use some battery.\nIn a camera app, and on that page of Settings, the button belongs to them."}
   ]
 }

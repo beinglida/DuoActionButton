@@ -3,7 +3,7 @@ const assert = require("assert"), fs = require("fs"), path = require("path"), di
 const source = fs.readFileSync(path.join(dir, "tweak.js"), "utf8"), pkg = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")), defaults = Object.fromEntries(pkg.prefs.filter(r => r.key).map(r => [r.key, r.default]));
 let clock = 1e6; Date.now = () => clock;
 function run(prefs = {}, brightness = 0.5) {
-  const p = { ...defaults, ...prefs }, hooks = {}, logs = [], state = { brightness, on: true, locked: false, feels: 0, buzz: 0, updates: 0, seen: [] }; let sw, tick, prefsChanged, held = [], timers = [], targets = {}; const calls = [];
+  const p = { ...defaults, ...prefs }, hooks = {}, logs = [], state = { brightness, on: true, locked: false, feels: 0, buzz: 0, force: 0.1, updates: 0, seen: [] }; let sw, tick, prefsChanged, held = [], timers = [], targets = {}; const calls = [];
   const display = { brightnessLevel: () => state.brightness, setBrightnessLevel_animated_: (b, a) => { assert(b >= 0 && b <= 1 && a === false && state.updates === 1); state.brightness = b; state.seen.push(b); }, noteValueUpdatesWillBegin: () => state.updates++, noteValueUpdatesDidEnd: () => state.updates-- };
   const classes = { UIApplication: { sharedApplication: () => ({ captureHardwareButton: () => ({ requestActiveScanningModeForReason_: () => { state.feels++; return { invalidate: () => state.feels-- }; },
     _handleButtonDownAtTimestamp_isAccessibilityEvent_: (t, a) => button2.down(t, a), _handleButtonUpAtTimestamp_forDownTimestamp_isAccessibilityEvent_: (t, d, a) => button2.up(t, d, a) }), brightnessControl: () => ({ _controllerForRoute_: r => r === 1 ? display : null }) }) }, SBBacklightController: { sharedInstanceForMainDisplay: () => ({ screenIsOn: () => state.on }) }, SBLockScreenManager: { sharedInstanceForMainDisplay: () => ({ isUILocked: () => state.locked }) }, SBUIFlashlightController: { sharedInstance: () => ({ level: () => 0, setLevel_: () => calls.push("light") }) }, SBMainWorkspace: { sharedInstance: () => ({ _activateApplicationFromAccessibility_: a => calls.push("open " + a.id) }) },
@@ -13,7 +13,7 @@ function run(prefs = {}, brightness = 0.5) {
   const self = { valueForKey_: k => ({ count: () => targets[k] || 0 }) };
   const button2 = { down: (t, a = false) => hooks["_handleButtonDownAtTimestamp:isAccessibilityEvent:"](self, () => { calls.push("down " + t); }, t, a), up: (t, d, a = false) => hooks["_handleButtonUpAtTimestamp:forDownTimestamp:isAccessibilityEvent:"](self, () => { calls.push("up " + t + " " + d); }, t, d, a) };
   const pass = ms => { const end = clock + ms; for (;;) { const t = timers.filter(x => x.at <= end).sort((a, b) => a.at - b.at)[0]; if (!t) break; timers.splice(timers.indexOf(t), 1); clock = Math.max(clock, t.at); t.fn(); } clock = end; };
-  const button = o => ({ _isTouching: () => o.touch, _stage: () => o.stage, _phase: () => o.phase, _position: () => [NaN, o.at], _normalizedForce: () => 0.1, _physicalButton: () => 5, _physicalButtonSource: () => 0 });
+  const button = o => ({ _isTouching: () => o.touch, _stage: () => o.stage, _phase: () => o.phase, _position: () => [NaN, o.at], _normalizedForce: () => state.force, _physicalButton: () => 5, _physicalButtonSource: () => 0 });
   const send = () => { clock += 10; for (const k of [1, 2]) hooks["_setHIDEvent:"]({ _allDynamicButtons: () => ({ allObjects: () => held.map(button) }) }, () => {}); held = held.filter(h => h.phase < 3); };
   const at = (x, stage = 2) => {
     const last = held[held.length - 1];
@@ -47,6 +47,12 @@ assert.deepStrictEqual(seen(10, 0.33, 0.3, 0.05), [0.4, 0.5, 0.6]); assert.deepS
 assert(seen(1, 0.3, 0.2, 0).every((x, i, a) => !i || Math.abs(x - a[i - 1] - 0.01) < 1e-6)); assert(seen(1, 0.3, 0.2, 0).length > 15);
 r = run({ step: 10 }, 0.3); r.at(0.2, 1); slide(r, 0.2, 0.084); const n0 = r.state.seen.length; for (let i = 0; i < 40; i++) r.at(0.084 + (i % 2 ? 0.004 : -0.004)); assert(r.state.seen.length - n0 <= 1); r.up();       // a still finger does not go back and forth
 r = run({ slide: false }); assert.strictEqual(r.state.feels, 0); r.at(0.2, 1); slide(r, 0.2, 0); assert.strictEqual(r.state.brightness, 0.5); r.p.slide = true; r.change(); assert.strictEqual(r.state.feels, 1);
+// how hard it is pressed
+const own = { start: "My own force", force: 50 };       // 0.13
+r = run(own); r.at(0.2, 1); slide(r, 0.2, 0); assert.strictEqual(r.state.brightness, 0.5); assert.strictEqual(r.state.buzz, 0); r.state.force = 0.14; slide(r, 0.2, 0); near(r.state.brightness, 0.72); assert.strictEqual(r.state.buzz, 1); r.state.force = 0.02; slide(r, 0, 0.1); near(r.state.brightness, 0.56); r.up();      // a light press is not enough; once begun it goes on
+r = run({ ...own, force: 20 }); r.state.force = 0.06; slide(r, 0.2, 0, 1); near(r.state.brightness, 0.72); r.up();                      // lighter than the light press of iOS
+r = run({ ...own, keep: true }, 0.3); r.at(0.2, 1); r.state.force = 0.14; slide(r, 0.2, 0.05); const e = r.state.brightness; r.state.force = 0.1; r.at(0.03); assert(r.state.brightness > e); const f = r.state.brightness; r.state.force = 0.05; slide(r, 0.03, 0.3); assert.strictEqual(r.state.brightness, f); r.state.force = 0.14; slide(r, 0.3, 0.2); near(r.state.brightness, f + 0.16); assert.strictEqual(r.state.buzz, 2); r.up(); assert.strictEqual(r.state.updates, 0);      // let go a little, go back, press again
+r = run({ keep: true }); r.at(0.2, 1); slide(r, 0.2, 0.1); const g = r.state.brightness; slide(r, 0.1, -0.2, 1); near(r.state.brightness, g); r.up();
 // ---- presses ----
 r = run(); let d = r.click(); assert.deepStrictEqual(r.calls, ["down " + d, "up " + (d + 80) + " " + d]);                                     // as in iOS: at once
 r = run({ single: "Flashlight" }); r.click(); r.pass(0); assert.deepStrictEqual(r.calls, ["light"]);                                         // nothing to wait for

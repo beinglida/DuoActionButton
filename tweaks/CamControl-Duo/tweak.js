@@ -34,11 +34,15 @@ let engine = null; const tap = () => { if (pref("vibrate") === false) return; sa
 // now: { from: the position it is measured from, level: the brightness there, set: as it is, light: pressed lightly, since: sliding since, ... }
 let now = null, slipAt = 0, heard = 0;
 const START = 0.06, TRAVEL = 1.6, FAR = 0.15;    // less is a finger that lies there; 0.6 of the button is the whole range; a real slide goes this far
+// How hard it has to be pressed: as iOS has it for a light press (the stage), or a force of the user's own, in parts of the force that
+// presses the button in full (about 0.26 in a log of the phone; a light press is from 0.07). To go on, a little less is enough.
+const PRESSED = 0.26, TOUCH = "A touch", OWN = "My own force", needed = () => Math.min(90, Math.max(10, Number(pref("force")) || 40)) / 100 * PRESSED;
+const enough = (stage, force, part = 1) => { const how = pref("start"); return how === TOUCH || (how === OWN ? force >= needed() * part : stage >= LIGHT); };
 const set = (n, level) => { n.set = level; n.control.setBrightnessLevel_animated_(level, false); };
 // A full press is a slip of the finger only in the middle of a real slide: far, for a while, and still moving. Any other full press counts.
 const slipping = n => !!n.since && n.far > FAR && Date.now() - n.since > 400 && Date.now() - n.movedAt < 150;
 function stop(n) { if (!n.since) return; const c = n.control; n.since = 0; c.noteValueUpdatesDidEnd(); }
-function gone() { const n = now; if (!n) return; now = null; const slid = !!n.since; stop(n); if (pref("measure") !== false) log("finger gone: " + n.events + " events, from " + round(n.low) + " to " + round(n.high) + ", force up to " + round(n.most) + (slid ? ", brightness " + round(n.begin) + " -> " + round(n.set) + ", is " + round(n.control.brightnessLevel()) : ", no slide")); }
+function gone() { const n = now; if (!n) return; now = null; const slid = !!n.since; stop(n); if (pref("measure") !== false) log("finger gone: " + n.events + " events, from " + round(n.low) + " to " + round(n.high) + ", force up to " + round(n.most) + " (" + Math.round(n.most / PRESSED * 100) + " %)" + (slid ? ", brightness " + round(n.begin) + " -> " + round(n.set) + ", is " + round(n.control.brightnessLevel()) : ", no slide")); }
 function told(all) {
   let b = null, stage = -1, left = false;
   for (const x of all) { const phase = Number(x._phase()); if (phase > 2) { if (!x._isTouching()) left = true; } else if (phase < 2) { const s = Number(x._stage()); if (s > stage) { b = x; stage = s; } } }
@@ -55,7 +59,8 @@ function told(all) {
   }
   n.full = false; if (n.done) return;              // nothing more with this touch: the finger comes up from the press
   if (pref("slide") === false) return;
-  if (!n.light && (pref("start") === "A touch" || stage >= LIGHT)) { n.light = true; n.from = null; if (stage >= LIGHT) { n.felt = true; tap(); } }
+  if (n.light && pref("keep") === true && !enough(stage, force, 0.7)) { n.light = n.felt = false; n.from = null; }      // pressed too lightly to go on: the brightness waits for the next press
+  if (!n.light && enough(stage, force)) { n.light = true; n.from = null; if (pref("start") !== TOUCH) { n.felt = true; tap(); } }
   if (!n.light) return; if (n.from === null) { n.from = at; n.level = n.set; return; }
   if (!n.since) {
     if (Math.abs(at - n.from) < START) return;
