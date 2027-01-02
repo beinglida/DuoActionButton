@@ -82,4 +82,4 @@ for (const way of ["light off", "switched off", "setting"]) {
 const languages = JSON.parse(fs.readFileSync(path.join(dir, "languages.json"), "utf8")), texts = new Set(["Language", "Author", pkg.description]);
 for (const row of pkg.prefs) { if (row.kind === "link" || row.older) continue; texts.add(row.title); for (const o of row.options || []) if (o !== "ClipLog") texts.add(o); }
 assert.strictEqual(languages.length, 8); for (const l of languages) { assert.deepStrictEqual([...texts].filter(t => !l.strings[t]), [], l.name); assert.deepStrictEqual(Object.keys(l.strings).filter(t => !texts.has(t)), [], l.name); }
-console.log("tests passed");
+console.log("DuoActionButton: tests passed");

@@ -1,0 +1,317 @@
+{
+ "id": "Nethud-Duo",
+ "name": "Nethud-Duo",
+ "version": "1.0",
+ "author": "beinglida, based on NetHUD of jinsb",
+ "description": "Upload and download speed in the status bar of the iPhone Duo, beside the bell. It moves, fades and turns with the status bar, and stays still while Control Center opens and closes. A long press on the bell runs an action of your choice. From NetHUD of jinsb: switch that one off before you use this.",
+ "section": "iPhone Duo",
+ "only": "duo",
+ "prefs": [
+  {
+   "key": "form",
+   "title": "Layout",
+   "kind": "choice",
+   "default": "Beside the bell",
+   "options": [
+    "Beside the bell",
+    "One line at the top"
+   ]
+  },
+  {
+   "key": "fontSize",
+   "title": "Text size",
+   "kind": "slider",
+   "default": 9,
+   "min": 6,
+   "max": 14,
+   "step": 0.5
+  },
+  {
+   "key": "bold",
+   "title": "Bold text",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "topOffset",
+   "title": "Distance from the top",
+   "kind": "slider",
+   "default": 2,
+   "min": 0,
+   "max": 80,
+   "step": 1
+  },
+  {
+   "key": "bellPress",
+   "title": "Long press the bell",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "bellAction",
+   "title": "Bell action",
+   "kind": "choice",
+   "default": "Flashlight",
+   "options": [
+    "Flashlight",
+    "Camera",
+    "Silent mode",
+    "Screenshot",
+    "Lock",
+    "ClipLog",
+    "App",
+    "Shortcut",
+    "Nothing"
+   ]
+  },
+  {
+   "key": "bellTarget",
+   "title": "App or shortcut for the bell",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "link",
+   "title": "GitHub: beinglida/DuoActionButton",
+   "url": "https://github.com/beinglida/DuoActionButton"
+  },
+  {
+   "kind": "link",
+   "title": "X: @dreamer_in_ca",
+   "url": "https://x.com/dreamer_in_ca"
+  },
+  {
+   "kind": "link",
+   "title": "Telegram: t.me/SDKShift",
+   "url": "https://t.me/SDKShift"
+  },
+  {
+   "kind": "note",
+   "title": "The speeds sit beside the bell, or over the clock when there is no symbol. Distance from the top is for the one-line layout only. A long press on the bell runs the bell action; for \"App\" enter its name as on the Home Screen or its bundle ID, for \"Shortcut\" its name."
+  },
+  {
+   "kind": "note",
+   "older": true,
+   "title": "Author: beinglida\nX: @dreamer_in_ca\nTelegram: t.me/SDKShift\nGitHub: beinglida/DuoActionButton\nBased on NetHUD of jinsb"
+  }
+ ],
+ "script": "// Nethud-Duo - upload and download speed in the status bar of the iPhone Duo, beside the bell. A script for jinsb: it lives in SpringBoard.\n// From NetHUD of jinsb (after nethudtweak), with a readout that stays still while Control Centre comes and goes.\n//\n// Two forms:\n//   * beside the bell: two short lines inside the status bar's indicator view, to the right of the symbol (bell, location arrow, ...).\n//     This is a part of SpringBoard's own status cluster, so it moves, fades, hides and turns with the status bar.\n//   * one line at the top: \"↑ up  ↓ down\" centred in a window of its own over everything.\nconst DUO = device.duo;\nconst besideNow = () => { const f = pref(\"form\"); return f === \"Beside the bell\" || (f !== \"One line at the top\" && DUO); };\nlet BESIDE = false, enabled = false, fontSize = 9, bold = true;\nconst VIEW = \"STUIStatusBarStringView\", number = (key, least, other) => { const n = Number(pref(key)); return n >= least ? n : other; };\n\n// A line of text at most six characters, the unit in full (the unit included).\nfunction short(n) {\n  if (n < 1000) return n.toFixed(0) + \" B\";\n  const units = [\"K\", \"M\", \"G\", \"T\"]; let v = n / 1024, i = 0;\n  while (v >= 999.5 && i < units.length - 1) { v /= 1024; i++; }\n  return (v < 9.95 ? v.toFixed(1) : v.toFixed(0)) + \" \" + units[i] + \"B\";\n}\n// The classic line: \"↑ 999 MB/s\"\nconst classicText = n => (n < 1024 ? n.toFixed(0) + \" B/s\" : n < 1048576 ? (n / 1024).toFixed(1) + \" KB/s\" : (n / 1048576).toFixed(2) + \" MB/s\");\n\n\n// ---------------- one place for the numbers ----------------\n// Both forms keep the same state: the last counters and time. A tick reads traffic() and gives the two speeds to\n// the form's show(up, down).\nlet last = traffic(), at = Date.now();\nconst speeds = () => { const now = traffic(), t = Date.now(), s = Math.max(0.5, (t - at) / 1000);\n  const up = Math.max(0, now[1] - last[1]) / s, down = Math.max(0, now[0] - last[0]) / s; last = now; at = t; return [up, down]; };\n\n// ---------------- colour: the one the system computes for the status bar ----------------\n// Style updates come in bursts: one counts for all, the last one too.\nlet latest = null, coloured = 0;\nfunction styleHook(paint) {\n  if (!hook(VIEW, \"applyStyleAttributes:\", (self, orig, attributes) => {\n    orig(); if (!enabled) return;\n    if (BESIDE) { if (moving) missed.add(self); else try { noteStringView(self); } catch (e) { log(\"status view: \" + e); } return; }       // (each cluster has the colour of its own icons, see syncColor)\n    if (!attributes) return; if (Date.now() - coloured > 200) { if (latest) latest = attributes; paint(attributes); return; }\n    const waiting = latest; latest = attributes; if (!waiting) after(0.25, () => { const a = latest; latest = null; if (a) paint(a); });\n  })) throw new Error(\"no status bar\");\n}\n\n// ================= the form beside the bell (iPhone Duo) =================\n// The readout is a part of the status cluster's indicator: the indicator (an image view stacked over the clock)\n// gets a width constraint (symbol + gap + readout, priority 999), draws its symbol at its left edge, and the\n// readout is its subview. The status bar then centres, moves, turns, fades and hides bell and readout as one item.\n// Without an indicator (ringer on, nothing else to show) the readout sits over the clock.\n//\n// Control Centre has a status bar of its own (CCUIStatusBar): the same cluster, which it lines up with the one underneath and then\n// pulls apart into single items, frame by frame. A readout in there, or a width that changes meanwhile, is animated along and seems to\n// drift. So its status bar gets no readout, and while Control Centre comes, is there or goes, nothing of this tweak touches a layout.\nconst missed = new Set();                        // string views that changed meanwhile: an app opened from Control Centre has a new status bar\nlet moving = false, centre = null, gone = 0;     // from the first frame of its coming to a moment after its going\nfunction settle() {\n  const late = [...missed]; missed.clear(); moving = false; gone = 0; if (!enabled || !BESIDE) return;\n  for (const v of late) try { noteStringView(v); } catch (e) { log(\"settle: \" + e); }\n  for (const c of clusters.slice()) try { place(c, !c.icon); syncColor(c); boxShow(c.box, false); } catch (e) { log(\"settle: \" + e); }\n}\nfunction watchCentre() {                        // 1 it comes, 2 it is there, 3 it goes, 0 it is gone (SpringBoard of 27.2.1)\n  let turn = 0;\n  if (!hook(\"SBControlCenterController\", \"controlCenterViewController:didChangePresentationState:\", (self, orig, view, state) => {\n    const mine = ++turn; centre = self; gone = 0; if (state !== 0) moving = true; orig();\n    if (state === 0) after(0.3, () => { if (mine === turn) settle(); });\n  })) log(\"Control Centre is not watched on this version of iOS\");\n}\nfunction stillMoving() {                        // once a second: should its end have been missed, it is not waited for\n  if (!moving) return false; try { gone = centre && centre.isVisible() ? 0 : gone + 1; } catch (e) { gone++; }\n  if (gone < 3) return true; settle(); return false;\n}\nconst foreign = new WeakSet();                   // the clusters of Control Centre\nfunction inCentre(space) {\n  if (foreign.has(space)) return true;\n  for (let v = space.superview(), n = 0; v && n < 12; n++, v = v.superview()) if (String(v.class()).startsWith(\"CCUI\")) { foreign.add(space); return true; }\n  return false;\n}\n// A hook can come while SpringBoard is animating: a frame set then would be animated too.\nfunction setFrame(view, rect) {\n  const UIView = cls(\"UIView\"), on = UIView.areAnimationsEnabled(); if (on) UIView.setAnimationsEnabled_(false);\n  try { view.setFrame_(rect); } finally { if (on) UIView.setAnimationsEnabled_(true); }\n}\nconst TAG = 0x4E4855, GAP = 2, WIDTH_ID = \"NetHUD\", CONTENT_LEFT = 7;\nconst clusters = [];                   // { space, clock, box, icon, iconWidth, iconNatural, iconMode, placedAt, coloredAt }\n\nfunction label(text, alignment) {\n  const l = cls(\"UILabel\").alloc().init();\n  l.setTextAlignment_(alignment); l.setTextColor_(cls(\"UIColor\").whiteColor());\n  l.setAdjustsFontSizeToFitWidth_(true); l.setMinimumScaleFactor_(0.6); l.setNumberOfLines_(1); l.setText_(text);\n  return l;\n}\nfunction box(host) {                    // a view with the two short lines\n  const view = cls(\"UIView\").alloc().init();\n  view.setUserInteractionEnabled_(false); view.setTag_(TAG); view.setHidden_(true);\n  const b = { view, width: 0, rowHeight: 0, size: 0, bold: null, compact: false, visible: false, color: null, shownUp: \"\", shownDown: \"\", placement: null,\n              upArrow: label(\"\\u2191\", 1), up: label(\"0 B\", 0),\n              downArrow: label(\"\\u2193\", 1), down: label(\"0 B\", 0) };\n  for (const l of [b.upArrow, b.up, b.downArrow, b.down]) view.addSubview_(l);\n  host.addSubview_(view);\n  return b;\n}\nlet curUp = \"0 B\", curDown = \"0 B\";     // what the two lines say\nconst boxShow = (b, force) => {\n  if (force || b.shownUp !== curUp) { b.up.setText_(curUp + (b.compact ? \"\" : \"/s\")); b.shownUp = curUp; }\n  if (force || b.shownDown !== curDown) { b.down.setText_(curDown + (b.compact ? \"\" : \"/s\")); b.shownDown = curDown; }\n};\nconst boxColor = (b, c) => {\n  if (!b || !c || b.color === c || b.color && c.isEqual_(b.color)) return; b.color = c;\n  for (const l of [b.upArrow, b.up, b.downArrow, b.down]) l.setTextColor_(c);\n};\n// the cluster as a row (wider than high) has less room beside the ring: the short form\nfunction boxFit(c) {\n  const b = c.box, sp = c.space.bounds(), compact = sp[2] > sp[3];\n  if (compact === b.compact && b.size === fontSize && b.bold === bold) return;\n  const scale = fontSize / 9, h = Math.ceil(11 * scale), x = Math.ceil(8 * scale);\n  b.compact = compact; b.width = Math.ceil((compact ? 40 : 46) * scale); b.rowHeight = h;\n  if (b.size !== fontSize || b.bold !== bold) {\n    const font = bold ? cls(\"UIFont\").systemFontOfSize_weight_(fontSize, 0.4) : cls(\"UIFont\").systemFontOfSize_(fontSize);\n    for (const l of [b.upArrow, b.up, b.downArrow, b.down]) l.setFont_(font);\n  }\n  b.upArrow.setFrame_([0, 0, x - 1, h]); b.downArrow.setFrame_([0, h, x - 1, h]);\n  b.up.setFrame_([x, 0, b.width - x, h]); b.down.setFrame_([x, h, b.width - x, h]);\n  b.size = fontSize; b.bold = bold;\n  b.placement = null; if (b.visible) boxShow(b, true);\n}\nconst iconThere = c => c.icon && c.icon.superview() === c.space && !c.icon.isHidden() && c.icon.alpha() >= 0.01;\n// An NSArray that came back through the bridge is a proxy for the Objective-C object, not a JavaScript array:\n// a proxy answers count() / objectAtIndex:(), not .length or [i]. (Some calls do hand back a real JS array; both\n// are accepted.)\nfunction arr(x) {\n  if (!x) return [];\n  if (Array.isArray(x)) return x;\n  const out = [], n = Number(x.count()); for (let i = 0; i < n; i++) out.push(x.objectAtIndex_(i));\n  return out;\n}\nfunction findIcon(c) {                  // the indicator: an image view stacked over the clock\n  const clock = c.clock.frame(); let best = 30.0, icon = null;\n  for (const v of arr(c.space.subviews())) {\n    if (v === c.clock || v === c.box.view) continue;\n    if (!String(v.class()).includes(\"ImageView\")) continue;\n    if (v.isHidden() || v.alpha() < 0.01) continue;\n    const f = v.frame(), gap = clock[1] - (f[1] + f[3]);\n    if (gap > -3.0 && gap < best && Math.abs((f[0] + f[2] / 2) - (clock[0] + clock[2] / 2)) < 8.0) { best = gap; icon = v; }\n  }\n  return icon;\n}\nfunction leaveIcon(c) {                 // the indicator gets its own width back\n  if (!c.icon) return;\n  try { if (c.iconWidth) c.iconWidth.setPriority_(1); } catch (e) { log(\"width reset: \" + e); }       // (1 loses to everything; joinIcon finds it again)\n  bellOff(c.icon);\n  try { c.icon.setContentMode_(c.iconMode); } catch (e) { log(\"icon reset: \" + e); }\n  c.icon = null; c.iconWidth = null; c.iconNatural = -1;\n}\nfunction joinIcon(c, icon) {            // indicator and readout become one view\n  const b = c.box;\n  if (c.icon !== icon) {\n    leaveIcon(c);\n    for (const v of arr(icon.subviews())) if (v.tag() === TAG && v !== b.view) v.removeFromSuperview();\n    c.iconMode = icon.contentMode(); if (c.iconMode === CONTENT_LEFT) c.iconMode = 0;       // (this code's own, from an earlier run)\n    let width = null; for (const k of arr(icon.constraints())) { const id = k.identifier(); if (id && String(id) === WIDTH_ID) { width = k; break; } }\n    c.icon = icon; c.iconWidth = width; c.iconNatural = -1;\n    icon.setContentMode_(CONTENT_LEFT); bellOn(icon);\n  }\n  boxFit(c);\n  let natural = icon.intrinsicContentSize()[0]; if (!(natural >= 0) || natural > 40) natural = 16;\n  if (Math.abs(natural + b.width - c.iconNatural) > 0.1 || !c.iconWidth) {\n    const want = natural + GAP + b.width;\n    if (!c.iconWidth) {\n      const w = icon.widthAnchor().constraintEqualToConstant_(want);\n      w.setPriority_(999); w.setIdentifier_(WIDTH_ID); w.setActive_(true); c.iconWidth = w;\n    } else { c.iconWidth.setConstant_(want); c.iconWidth.setPriority_(999); }\n    c.iconNatural = natural + b.width; b.placement = null;\n  }\n  if (b.view.superview() !== icon) { icon.addSubview_(b.view); b.placement = null; b.view.setAutoresizingMask_(8 | 32); }\n  const h = icon.bounds()[3], placement = \"icon \" + natural.toFixed(1) + \" \" + h.toFixed(1) + \" \" + b.width.toFixed(0);\n  if (placement !== b.placement) {\n    b.placement = h > 1.0 ? placement : null;\n    setFrame(b.view, [natural + GAP, (h - 2 * b.rowHeight) / 2.0, b.width, 2 * b.rowHeight]);\n  }\n}\n\nfunction sitOverClock(c) {              // no indicator: over the clock, in the indicator's place\n  const b = c.box; leaveIcon(c);\n  if (b.view.superview() !== c.space) { c.space.addSubview_(b.view); b.placement = null; b.view.setAutoresizingMask_(0); }\n  boxFit(c);\n  const clock = c.clock.frame(), rect = [clock[0] + clock[2] / 2 - b.width / 2, clock[1] - 1.0 - 2 * b.rowHeight, b.width, 2 * b.rowHeight];\n  const placement = \"clock \" + rect[0].toFixed(0) + \" \" + rect[1].toFixed(0) + \" \" + b.width.toFixed(0);\n  if (placement !== b.placement) { b.placement = placement; setFrame(b.view, rect); }\n}\nfunction placeNow(c, search) {\n  if (!c.clock || c.clock.superview() !== c.space) { c.clock = null; return; }\n  const icon = iconThere(c) && !search ? c.icon : findIcon(c);\n  if (icon) joinIcon(c, icon); else sitOverClock(c);\n  const b = c.box, was = b.visible; if (!was) { b.visible = true; b.view.setHidden_(false); boxShow(b, true); }\n}\nlet placing = false;\nfunction place(c, search) {             // a placement that arrives while one is running only asks for another round\n  if (placing) { c.again = true; return; } placing = true;\n  try { let rounds = 0; do { c.again = false; placeNow(c, search); } while (c.again && ++rounds < 3); } finally { placing = false; }\n}\nfunction syncColor(c) { try { const col = c.icon ? c.icon.tintColor() : c.clock.textColor(); if (col && col.isKindOfClass_(cls(\"UIColor\"))) boxColor(c.box, col); } catch (e) {} }\nfunction noteStringView(view) {         // a string view of a status bar: when it is a clock, its cluster gets a readout\n  const space = view.superview(); if (!space) return;\n  let c = null; for (const k of clusters) if (k.space === space) { c = k; break; }\n  if (!c) {\n    const t = view.text(); if (!t || !String(t).includes(\":\") || !view.window() || inCentre(space)) return;      // (outside a window it cannot be told whose it is: didMoveToWindow comes)\n    c = { space, clock: view, iconNatural: -1, placedAt: 0, coloredAt: 0, windowless: 0, again: false };\n    for (const v of arr(space.subviews())) if (v.tag() === TAG) v.removeFromSuperview();   // a box an earlier run left\n    c.box = box(space); clusters.push(c);\n    log(\"cluster \" + clusters.length + \" (\" + String(view.class()) + \" text \\\"\" + String(t).slice(0, 20) + \"\\\")\");\n  }\n  const now = Date.now();\n  if (!c.clock && view.text() && String(view.text()).includes(\":\")) c.clock = view;\n  if (view === c.clock && now - c.placedAt > 300) { c.placedAt = now; place(c, !c.icon); }       // (an indicator that is there is not searched for: that costs, and updateDuo does it every four seconds)\n  if (now - c.coloredAt > 200) { c.coloredAt = now; syncColor(c); }\n  else if (!c.colorLater) { c.colorLater = true; after(0.25, () => { c.colorLater = false; if (enabled && BESIDE && !moving) syncColor(c); }); }       // the last one of a burst counts\n}\nlet duoHooks = false, duoTicks = 0;\nfunction prepareDuo() {\n  if (duoHooks) return;\n  for (const sel of [\"didMoveToWindow\", \"setText:\", \"setAttributedText:\"]) {\n    if (!hook(VIEW, sel, (self, orig) => {\n      orig();\n      if (!enabled || !BESIDE) return; if (moving) { missed.add(self); return; }\n      try { if (self.window()) noteStringView(self); } catch (e) { log(\"status view: \" + e); }\n    })) log(\"no \" + sel);\n  }\n  watchCentre(); duoHooks = true;\n}\nfunction scan() {\n  for (const v of views(VIEW)) {\n    try { noteStringView(v); } catch (e) { log(\"scan: \" + e); }\n  }\n}\nfunction clearDuo() {\n  for (const c of clusters) {\n    leaveIcon(c);\n    try { c.box.view.removeFromSuperview(); } catch (e) { log(\"remove: \" + e); }\n  }\n  clusters.length = 0;\n}\n\n// ---------------- a long press on the bell ----------------\n// The bell is the indicator the readout sits beside. The actions are those of RealActionButton.\nconst items = x => { if (!x) return []; if (Array.isArray(x)) return x; const a = []; for (let i = 0, n = Number(x.count()); i < n; i++) a.push(x.objectAtIndex_(i)); return a; };\nconst safe = (what, fn) => { try { return fn(); } catch (e) { log(what + \": \" + e); } };\n// An app is given by its bundle identifier, by its name, or by a part of either. An exact match counts more than a part, a name\n// more than an identifier, and of several the one with the shortest name.\nconst found = {};\nfunction bundleID(what) {\n  if (found[what]) return found[what]; const all = cls(\"SBApplicationController\").sharedInstance();\n  if (all.applicationWithBundleIdentifier_(what)) return found[what] = what;\n  const ask = what.toLowerCase(); let best = null, rank = Infinity;\n  for (const a of items(all.allApplications())) {\n    if (a.hasHiddenTag()) continue; const id = String(a.bundleIdentifier() || \"\"), name = String(a.displayName() || \"\").trim(), n = name.toLowerCase(), i = id.toLowerCase();\n    const r = (n === ask ? 0 : i === ask ? 1 : n.startsWith(ask) ? 2 : n.includes(ask) ? 3 : i.includes(ask) ? 4 : Infinity) * 1000 + name.length; if (r < rank) { rank = r; best = id; }\n  }\n  if (!best) { log(\"no app \" + what); return null; } log(what + \" is \" + best); return found[what] = best;\n}\n// Opens an app on the display in use. -launchApplicationWithIdentifier:suspended: names no display, and the iPhone Duo has two; the way\n// accessibility opens an app asks for the scene of the display in use first (SpringBoard of 27.2.1).\nfunction openApp(id) {\n  const a = cls(\"SBApplicationController\").sharedInstance().applicationWithBundleIdentifier_(id); if (!a) { log(\"no app \" + id); return; } let way = \"the display in use\";\n  try { cls(\"SBMainWorkspace\").sharedInstance()._activateApplicationFromAccessibility_(a); }\n  catch (e) { log(\"open: \" + e); way = \"the older way\"; cls(\"UIApplication\").sharedApplication().launchApplicationWithIdentifier_suspended_(id, false); }\n  after(1.5, () => safe(\"open\", () => { const s = a.processState(); log(id + \" (\" + way + \"): \" + (!s ? \"not running\" : s.isForeground() ? \"in front\" : \"running, not in front\")); }));\n}\nconst BELL_ACTS = {\n  \"Flashlight\": () => { const f = cls(\"SBUIFlashlightController\").sharedInstance(); f.setLevel_(f.level() ? 0 : 4); },\n  \"Camera\": () => openApp(\"com.apple.camera\"),\n  \"Silent mode\": () => { const r = cls(\"UIApplication\").sharedApplication().ringerControl(); r.setRingerMuted_withFeedback_reason_clientType_(!r._accessibilityIsRingerMuted(), true, \"Nethud-Duo\", 0); },\n  \"Screenshot\": () => cls(\"UIApplication\").sharedApplication().takeScreenshot(),\n  \"Lock\": () => cls(\"UIApplication\").sharedApplication()._simulateLockButtonPress(),\n  \"ClipLog\": () => post(\"com.34306.cliplog.toggle\"),\n  \"App\": what => { const id = what && bundleID(what); if (id) openApp(id); },\n  \"Shortcut\": what => { if (what) cls(\"UIApplication\").sharedApplication().openURL_options_completionHandler_(cls(\"NSURL\").URLWithString_(\"shortcuts://run-shortcut?name=\" + encodeURIComponent(what)), {}, null); },\n};\nlet bellTarget = null;\nfunction bellFire() {\n  const act = String(pref(\"bellAction\") || \"Flashlight\"), what = String(pref(\"bellTarget\") || \"\").trim();\n  log(\"bell: long press -> \" + act);\n  if (BELL_ACTS[act]) { try { BELL_ACTS[act](what); } catch (e) { log(\"bell: \" + e); } }\n}\nfunction bellMake() {\n  if (bellTarget) return bellTarget;\n  const T = newClass(\"NethudDuoBell\", \"NSObject\", {\n    \"bellLongPressed:\": [\"v24@0:8@16\", (self, orig, g) => {\n      try { if (enabled && BESIDE && pref(\"bellPress\") !== false && g.state() === 1) bellFire(); } catch (e) { log(\"bell: \" + e); }\n    }],\n  });\n  bellTarget = T.alloc().init(); return bellTarget;\n}\n// Each indicator has one recognizer (there is a cluster for the home screen and one for each app), added when it is joined.\nfunction bellOff(icon) {\n  try { const L = cls(\"UILongPressGestureRecognizer\"); for (const g of arr(icon.gestureRecognizers())) if (g.isKindOfClass_(L)) icon.removeGestureRecognizer_(g); } catch (e) { log(\"bell: \" + e); }       // (the status bar has none of its own there)\n}\nfunction bellOn(icon) {\n  bellOff(icon);\n  try {\n    for (let v = icon, n = 0; v && n < 6; n++, v = v.superview()) { if (!v.isUserInteractionEnabled()) v.setUserInteractionEnabled_(true); if (String(v.class()) === \"STUIStatusBar\") break; }       // up to the status bar, which takes taps already\n    const g = cls(\"UILongPressGestureRecognizer\").alloc().initWithTarget_action_(bellMake(), \"bellLongPressed:\");\n    g.setMinimumPressDuration_(0.45); icon.addGestureRecognizer_(g);\n  } catch (e) { log(\"bell gesture: \" + e); }\n}\nfunction updateDuo(up, down) {\n  curUp = short(up); curDown = short(down); if (stillMoving()) return;\n  const all = !(++duoTicks & 3);\n  if (!clusters.length) scan();\n  for (const c of clusters.slice()) {\n    try {\n      if (all && !c.space.window()) {\n        if (++c.windowless >= 5) {\n          leaveIcon(c); c.box.view.removeFromSuperview(); clusters.splice(clusters.indexOf(c), 1);\n        }\n        continue;\n      }\n      if (all) c.windowless = 0;\n      if (all || !c.icon || !c.box.placement || !iconThere(c)) place(c, all || !c.icon);\n      if (all && c.box.view.isHidden() === c.box.visible) c.box.view.setHidden_(!c.box.visible);\n      syncColor(c); boxShow(c.box, false);\n    } catch (e) { log(\"update: \" + e); }\n  }\n}\n\n// ================= the classic form: one line at the top of the screen =================\n// A window of its own over everything, the line centred in its root view (which turns with the interface).\n// SpringBoard has more scenes than the one of its interface: the line belongs into one with the role of an\n// application.\nfunction scene() {\n  let best = null, most = -1;\n  for (const s of arr(cls(\"UIApplication\").sharedApplication().connectedScenes())) {\n    if (!s.isKindOfClass_(cls(\"UIWindowScene\"))) continue; const n = (s.activationState() === 0 ? 1 : 0) + (s.session().role() === \"UIWindowSceneSessionRoleApplication\" ? 2 : 0); if (n > most) { most = n; best = s; }\n  }\n  return best;\n}\nfunction createClassic() {\n  let colour = null, wide = 0, host = -1, ticks = 0, words = \"\";\n  const screen = cls(\"UIScreen\").mainScreen().bounds(), clear = cls(\"UIColor\").clearColor(), first = scene(), empty = cls(\"UIWindow\").alloc();\n  const window = first ? empty.initWithWindowScene_(first) : empty.initWithFrame_(screen), page = cls(\"UIViewController\").alloc().init(), label = cls(\"UILabel\").alloc().init();\n  window.setFrame_(screen); window.setWindowLevel_(100000000); window.setBackgroundColor_(clear); window.setUserInteractionEnabled_(false);\n  page.view().setBackgroundColor_(clear); page.view().setUserInteractionEnabled_(false); window.setRootViewController_(page);\n  label.setTextAlignment_(1); label.setTextColor_(cls(\"UIColor\").whiteColor()); label.setNumberOfLines_(1); label.setAutoresizingMask_(1 | 4); page.view().addSubview_(label);\n\n  function layout(again) {                          // centred in the root view, which turns with the interface\n    const room = page.view().bounds()[2]; if (!again && room === host) return; if (again) { label.sizeToFit(); wide = label.bounds()[2] + 6; }\n    host = room; label.setFrame_([(room - wide) / 2, number(\"topOffset\", 0, 2), wide, label.bounds()[3]]);\n  }\n  const write = (up, down) => { const now = \"\\u2191 \" + classicText(up) + \"  \\u2193 \" + classicText(down), other = now !== words; if (other) { words = now; label.setText_(now); } layout(other); };\n  const looks = () => { label.setFont_(bold ? cls(\"UIFont\").systemFontOfSize_weight_(fontSize, 0.4) : cls(\"UIFont\").systemFontOfSize_(fontSize)); layout(true); };\n  function paint(attributes) { coloured = Date.now(); const c = attributes.valueForKey_(\"textColor\"); if (!c || !c.isKindOfClass_(cls(\"UIColor\")) || colour && c.isEqual_(colour)) return; colour = c; label.setTextColor_(c); }\n\n  function tick(up, down) {\n    if (!(++ticks & 1)) {                           // after the phone was locked the window can be hidden, or in a scene that is gone\n      const s = window.windowScene(), lost = !s || s.activationState() === -1, hidden = window.isHidden();\n      if (lost || hidden) { const other = lost ? scene() : null; if (other) window.setWindowScene_(other); window.setHidden_(false); layout(true); }\n    }\n    write(up, down);\n  }\n  write(0, 0);\n  return { tick, paint, looks, show: on => window.setHidden_(!on) };\n}\n\nlet classic = null;\nfunction applySettings() {\n  const next = besideNow(), changed = next !== BESIDE;\n  fontSize = Math.min(14, number(\"fontSize\", 6, 9));\n  bold = pref(\"bold\") !== false;\n  if (next) prepareDuo();\n  else if (!classic) classic = createClassic();\n  BESIDE = next;\n  if (changed) log(\"layout changed: \" + (BESIDE ? \"beside the bell\" : \"one line at the top\"));\n  if (BESIDE) {\n    if (classic) classic.show(false);\n    if (!clusters.length) scan();\n    for (const c of clusters.slice()) place(c, false);\n  } else {\n    clearDuo();\n    classic.looks(); classic.show(true);\n  }\n}\nstyleHook(attributes => {\n  if (enabled && !BESIDE && classic) classic.paint(attributes);\n});\nfunction switchHUD(on) {\n  enabled = on;\n  if (!on) {\n    latest = null;\n    clearDuo();\n    if (classic) classic.show(false);\n    return;\n  }\n  last = traffic(); at = Date.now();\n  applySettings();\n}\nonPrefs(() => { if (enabled) applySettings(); });\nonSwitch(switchHUD);\nswitchHUD(true);\nevery(1, () => {\n  if (!enabled) return;\n  const [up, down] = speeds();\n  if (BESIDE) updateDuo(up, down);\n  else classic.tick(up, down);\n});\n",
+ "languages": [
+  {
+   "name": "简体中文",
+   "code": "zh-Hans",
+   "strings": {
+    "Layout": "布局",
+    "Beside the bell": "铃铛旁边",
+    "One line at the top": "顶部单行",
+    "Text size": "字号",
+    "Bold text": "粗体文字",
+    "Distance from the top": "与顶部的距离",
+    "Long press the bell": "长按铃铛",
+    "Bell action": "铃铛动作",
+    "App or shortcut for the bell": "铃铛的 App 或快捷指令",
+    "Upload and download speed in the status bar of the iPhone Duo, beside the bell. It moves, fades and turns with the status bar, and stays still while Control Center opens and closes. A long press on the bell runs an action of your choice. From NetHUD of jinsb: switch that one off before you use this.": "在 iPhone Duo 的状态栏里，铃铛旁边显示上传和下载速度。它会跟着状态栏移动、淡出和旋转，打开或关闭控制中心时不会漂移。长按铃铛可以执行你选的动作。来自 jinsb 的 NetHUD：使用前请先关闭原来的 NetHUD。",
+    "The speeds sit beside the bell, or over the clock when there is no symbol. Distance from the top is for the one-line layout only. A long press on the bell runs the bell action; for \"App\" enter its name as on the Home Screen or its bundle ID, for \"Shortcut\" its name.": "网速显示在铃铛旁边，没有图标时显示在时钟上方。“与顶部的距离”只用于单行布局。长按铃铛会执行“铃铛动作”：选“App”时填写桌面上显示的名称或 Bundle ID，选“快捷指令”时填写其名称。",
+    "Language": "语言",
+    "Author": "作者",
+    "Flashlight": "手电筒",
+    "Camera": "相机",
+    "Silent mode": "静音模式",
+    "Screenshot": "截屏",
+    "Lock": "锁定",
+    "App": "App",
+    "Shortcut": "快捷指令",
+    "Nothing": "无"
+   }
+  },
+  {
+   "name": "繁體中文",
+   "code": "zh-Hant",
+   "strings": {
+    "Layout": "版面",
+    "Beside the bell": "鈴鐺旁邊",
+    "One line at the top": "頂部單行",
+    "Text size": "字級",
+    "Bold text": "粗體文字",
+    "Distance from the top": "與頂部的距離",
+    "Long press the bell": "長按鈴鐺",
+    "Bell action": "鈴鐺動作",
+    "App or shortcut for the bell": "鈴鐺的 App 或捷徑",
+    "Upload and download speed in the status bar of the iPhone Duo, beside the bell. It moves, fades and turns with the status bar, and stays still while Control Center opens and closes. A long press on the bell runs an action of your choice. From NetHUD of jinsb: switch that one off before you use this.": "在 iPhone Duo 的狀態列中，於鈴鐺旁邊顯示上傳和下載速度。它會隨狀態列移動、淡出和旋轉，打開或關閉控制中心時不會漂移。長按鈴鐺可以執行你選擇的動作。來自 jinsb 的 NetHUD：使用前請先關閉原來的 NetHUD。",
+    "The speeds sit beside the bell, or over the clock when there is no symbol. Distance from the top is for the one-line layout only. A long press on the bell runs the bell action; for \"App\" enter its name as on the Home Screen or its bundle ID, for \"Shortcut\" its name.": "網速顯示在鈴鐺旁邊，沒有圖示時顯示在時鐘上方。「與頂部的距離」只用於單行版面。長按鈴鐺會執行「鈴鐺動作」：選擇「App」時輸入主畫面上顯示的名稱或 Bundle ID，選擇「捷徑」時輸入其名稱。",
+    "Language": "語言",
+    "Author": "作者",
+    "Flashlight": "手電筒",
+    "Camera": "相機",
+    "Silent mode": "靜音模式",
+    "Screenshot": "截圖",
+    "Lock": "鎖定",
+    "App": "App",
+    "Shortcut": "捷徑",
+    "Nothing": "無"
+   }
+  },
+  {
+   "name": "日本語",
+   "code": "ja",
+   "strings": {
+    "Layout": "レイアウト",
+    "Beside the bell": "ベルの横",
+    "One line at the top": "上部に1行",
+    "Text size": "文字サイズ",
+    "Bold text": "太字",
+    "Distance from the top": "上端からの距離",
+    "Long press the bell": "ベルを長押し",
+    "Bell action": "ベルの動作",
+    "App or shortcut for the bell": "ベル用のアプリまたはショートカット",
+    "Upload and download speed in the status bar of the iPhone Duo, beside the bell. It moves, fades and turns with the status bar, and stays still while Control Center opens and closes. A long press on the bell runs an action of your choice. From NetHUD of jinsb: switch that one off before you use this.": "iPhone Duoのステータスバーで、ベルの横にアップロードとダウンロードの速度を表示します。ステータスバーと一緒に移動、フェード、回転し、コントロールセンターの開閉中もずれません。ベルを長押しすると、選んだ動作を実行します。jinsbのNetHUDがもとになっています。使う前に元のNetHUDをオフにしてください。",
+    "The speeds sit beside the bell, or over the clock when there is no symbol. Distance from the top is for the one-line layout only. A long press on the bell runs the bell action; for \"App\" enter its name as on the Home Screen or its bundle ID, for \"Shortcut\" its name.": "速度はベルの横に表示され、アイコンがないときは時計の上に表示されます。「上端からの距離」は1行レイアウトでのみ有効です。ベルを長押しすると「ベルの動作」を実行します。「アプリ」ではホーム画面に表示される名前またはバンドルID、「ショートカット」ではその名前を入力します。",
+    "Language": "言語",
+    "Author": "作者",
+    "Flashlight": "フラッシュライト",
+    "Camera": "カメラ",
+    "Silent mode": "消音モード",
+    "Screenshot": "スクリーンショット",
+    "Lock": "ロック",
+    "App": "アプリ",
+    "Shortcut": "ショートカット",
+    "Nothing": "なし"
+   }
+  },
+  {
+   "name": "한국어",
+   "code": "ko",
+   "strings": {
+    "Layout": "레이아웃",
+    "Beside the bell": "벨 옆",
+    "One line at the top": "상단 한 줄",
+    "Text size": "글자 크기",
+    "Bold text": "굵은 글자",
+    "Distance from the top": "상단과의 거리",
+    "Long press the bell": "벨 길게 누르기",
+    "Bell action": "벨 동작",
+    "App or shortcut for the bell": "벨의 앱 또는 단축어",
+    "Upload and download speed in the status bar of the iPhone Duo, beside the bell. It moves, fades and turns with the status bar, and stays still while Control Center opens and closes. A long press on the bell runs an action of your choice. From NetHUD of jinsb: switch that one off before you use this.": "iPhone Duo의 상태 막대에서 벨 옆에 업로드 및 다운로드 속도를 표시합니다. 상태 막대와 함께 움직이고 사라지고 회전하며, 제어 센터를 열고 닫을 때도 밀리지 않습니다. 벨을 길게 누르면 선택한 동작을 실행합니다. jinsb의 NetHUD를 바탕으로 합니다. 사용하기 전에 기존 NetHUD를 끄세요.",
+    "The speeds sit beside the bell, or over the clock when there is no symbol. Distance from the top is for the one-line layout only. A long press on the bell runs the bell action; for \"App\" enter its name as on the Home Screen or its bundle ID, for \"Shortcut\" its name.": "속도는 벨 옆에 표시되며, 아이콘이 없으면 시계 위에 표시됩니다. ‘상단과의 거리’는 한 줄 레이아웃에만 적용됩니다. 벨을 길게 누르면 ‘벨 동작’이 실행됩니다. ‘앱’은 홈 화면에 표시되는 이름이나 번들 ID를, ‘단축어’는 단축어 이름을 입력하세요.",
+    "Language": "언어",
+    "Author": "제작자",
+    "Flashlight": "손전등",
+    "Camera": "카메라",
+    "Silent mode": "무음 모드",
+    "Screenshot": "스크린샷",
+    "Lock": "잠금",
+    "App": "앱",
+    "Shortcut": "단축어",
+    "Nothing": "없음"
+   }
+  },
+  {
+   "name": "Español",
+   "code": "es",
+   "strings": {
+    "Layout": "Diseño",
+    "Beside the bell": "Junto a la campana",
+    "One line at the top": "Una línea arriba",
+    "Text size": "Tamaño del texto",
+    "Bold text": "Texto en negrita",
+    "Distance from the top": "Distancia desde arriba",
+    "Long press the bell": "Mantener pulsada la campana",
+    "Bell action": "Acción de la campana",
+    "App or shortcut for the bell": "App o atajo para la campana",
+    "Upload and download speed in the status bar of the iPhone Duo, beside the bell. It moves, fades and turns with the status bar, and stays still while Control Center opens and closes. A long press on the bell runs an action of your choice. From NetHUD of jinsb: switch that one off before you use this.": "Velocidad de subida y de bajada en la barra de estado del iPhone Duo, junto a la campana. Se mueve, se desvanece y gira con la barra de estado, y no se desplaza al abrir o cerrar el centro de control. Al mantener pulsada la campana se ejecuta la acción que elijas. Basado en NetHUD de jinsb: desactívalo antes de usar este.",
+    "The speeds sit beside the bell, or over the clock when there is no symbol. Distance from the top is for the one-line layout only. A long press on the bell runs the bell action; for \"App\" enter its name as on the Home Screen or its bundle ID, for \"Shortcut\" its name.": "Las velocidades se muestran junto a la campana, o sobre el reloj si no hay ningún icono. «Distancia desde arriba» solo afecta al diseño de una línea. Al mantener pulsada la campana se ejecuta su acción: para «App», escribe su nombre tal como aparece en la pantalla de inicio o su ID de paquete; para «Atajo», su nombre.",
+    "Language": "Idioma",
+    "Author": "Autor",
+    "Flashlight": "Linterna",
+    "Camera": "Cámara",
+    "Silent mode": "Modo silencio",
+    "Screenshot": "Captura de pantalla",
+    "Lock": "Bloquear",
+    "App": "App",
+    "Shortcut": "Atajo",
+    "Nothing": "Nada"
+   }
+  },
+  {
+   "name": "Français",
+   "code": "fr",
+   "strings": {
+    "Layout": "Disposition",
+    "Beside the bell": "À côté de la cloche",
+    "One line at the top": "Une ligne en haut",
+    "Text size": "Taille du texte",
+    "Bold text": "Texte en gras",
+    "Distance from the top": "Distance depuis le haut",
+    "Long press the bell": "Appui long sur la cloche",
+    "Bell action": "Action de la cloche",
+    "App or shortcut for the bell": "App ou raccourci pour la cloche",
+    "Upload and download speed in the status bar of the iPhone Duo, beside the bell. It moves, fades and turns with the status bar, and stays still while Control Center opens and closes. A long press on the bell runs an action of your choice. From NetHUD of jinsb: switch that one off before you use this.": "Vitesses d’envoi et de réception dans la barre d’état de l’iPhone Duo, à côté de la cloche. L’affichage se déplace, s’estompe et pivote avec la barre d’état, et ne bouge pas quand le centre de contrôle s’ouvre ou se ferme. Un appui long sur la cloche exécute l’action de votre choix. Basé sur NetHUD de jinsb : désactivez-le avant d’utiliser celui-ci.",
+    "The speeds sit beside the bell, or over the clock when there is no symbol. Distance from the top is for the one-line layout only. A long press on the bell runs the bell action; for \"App\" enter its name as on the Home Screen or its bundle ID, for \"Shortcut\" its name.": "Les vitesses s’affichent à côté de la cloche, ou au-dessus de l’horloge s’il n’y a pas d’icône. « Distance depuis le haut » ne concerne que la disposition sur une ligne. Un appui long sur la cloche exécute son action : pour « App », saisissez son nom tel qu’affiché sur l’écran d’accueil ou son identifiant de bundle ; pour « Raccourci », son nom.",
+    "Language": "Langue",
+    "Author": "Auteur",
+    "Flashlight": "Lampe torche",
+    "Camera": "Appareil photo",
+    "Silent mode": "Mode silencieux",
+    "Screenshot": "Capture d’écran",
+    "Lock": "Verrouiller",
+    "App": "App",
+    "Shortcut": "Raccourci",
+    "Nothing": "Rien"
+   }
+  },
+  {
+   "name": "Deutsch",
+   "code": "de",
+   "strings": {
+    "Layout": "Layout",
+    "Beside the bell": "Neben der Glocke",
+    "One line at the top": "Eine Zeile oben",
+    "Text size": "Textgröße",
+    "Bold text": "Fetter Text",
+    "Distance from the top": "Abstand von oben",
+    "Long press the bell": "Glocke gedrückt halten",
+    "Bell action": "Aktion der Glocke",
+    "App or shortcut for the bell": "App oder Kurzbefehl für die Glocke",
+    "Upload and download speed in the status bar of the iPhone Duo, beside the bell. It moves, fades and turns with the status bar, and stays still while Control Center opens and closes. A long press on the bell runs an action of your choice. From NetHUD of jinsb: switch that one off before you use this.": "Upload- und Download-Geschwindigkeit in der Statusleiste des iPhone Duo, neben der Glocke. Die Anzeige bewegt sich, verblasst und dreht sich mit der Statusleiste und bleibt ruhig, wenn das Kontrollzentrum geöffnet oder geschlossen wird. Gedrückt halten der Glocke führt eine Aktion deiner Wahl aus. Basiert auf NetHUD von jinsb: Schalte dieses vorher aus.",
+    "The speeds sit beside the bell, or over the clock when there is no symbol. Distance from the top is for the one-line layout only. A long press on the bell runs the bell action; for \"App\" enter its name as on the Home Screen or its bundle ID, for \"Shortcut\" its name.": "Die Geschwindigkeiten stehen neben der Glocke oder über der Uhr, wenn kein Symbol da ist. „Abstand von oben“ gilt nur für das einzeilige Layout. Gedrückt halten der Glocke führt ihre Aktion aus: Gib für „App“ den Namen wie auf dem Home-Bildschirm oder die Bundle-ID ein, für „Kurzbefehl“ dessen Namen.",
+    "Language": "Sprache",
+    "Author": "Autor",
+    "Flashlight": "Taschenlampe",
+    "Camera": "Kamera",
+    "Silent mode": "Stummmodus",
+    "Screenshot": "Bildschirmfoto",
+    "Lock": "Sperren",
+    "App": "App",
+    "Shortcut": "Kurzbefehl",
+    "Nothing": "Nichts"
+   }
+  },
+  {
+   "name": "Tiếng Việt",
+   "code": "vi",
+   "strings": {
+    "Layout": "Bố cục",
+    "Beside the bell": "Cạnh biểu tượng chuông",
+    "One line at the top": "Một dòng ở trên cùng",
+    "Text size": "Cỡ chữ",
+    "Bold text": "Chữ đậm",
+    "Distance from the top": "Khoảng cách từ trên cùng",
+    "Long press the bell": "Nhấn giữ chuông",
+    "Bell action": "Tác vụ của chuông",
+    "App or shortcut for the bell": "Ứng dụng hoặc phím tắt cho chuông",
+    "Upload and download speed in the status bar of the iPhone Duo, beside the bell. It moves, fades and turns with the status bar, and stays still while Control Center opens and closes. A long press on the bell runs an action of your choice. From NetHUD of jinsb: switch that one off before you use this.": "Hiển thị tốc độ tải lên và tải xuống trên thanh trạng thái của iPhone Duo, cạnh biểu tượng chuông. Phần hiển thị di chuyển, mờ dần và xoay cùng thanh trạng thái, và không bị lệch khi mở hoặc đóng Trung tâm điều khiển. Nhấn giữ chuông để thực hiện tác vụ bạn chọn. Dựa trên NetHUD của jinsb: hãy tắt NetHUD đó trước khi dùng.",
+    "The speeds sit beside the bell, or over the clock when there is no symbol. Distance from the top is for the one-line layout only. A long press on the bell runs the bell action; for \"App\" enter its name as on the Home Screen or its bundle ID, for \"Shortcut\" its name.": "Tốc độ hiển thị cạnh chuông, hoặc phía trên đồng hồ khi không có biểu tượng. “Khoảng cách từ trên cùng” chỉ dùng cho bố cục một dòng. Nhấn giữ chuông sẽ thực hiện tác vụ của chuông: với “Ứng dụng”, hãy nhập tên như trên Màn hình chính hoặc ID gói; với “Phím tắt”, hãy nhập tên của phím tắt.",
+    "Language": "Ngôn ngữ",
+    "Author": "Tác giả",
+    "Flashlight": "Đèn pin",
+    "Camera": "Camera",
+    "Silent mode": "Chế độ im lặng",
+    "Screenshot": "Chụp màn hình",
+    "Lock": "Khóa",
+    "App": "Ứng dụng",
+    "Shortcut": "Phím tắt",
+    "Nothing": "Không làm gì"
+   }
+  }
+ ]
+}

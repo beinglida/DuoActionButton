@@ -6,6 +6,8 @@
 
 作者 **beinglida** · 版本 1.4 · [GitHub](https://github.com/beinglida/DuoActionButton) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram 群组](https://t.me/SDKShift)
 
+> 这个仓库是 jinsb 的一个源，里面有两个插件：**DuoActionButton**（本页）和 **[Nethud-Duo](tweaks/Nethud-Duo/README.zh-CN.md)**（在铃铛旁边显示网速）。
+
 ## 功能
 
 | 在状态图标上的操作 | 结果 | 默认 |
@@ -55,7 +57,7 @@
    https://raw.githubusercontent.com/beinglida/DuoActionButton/main/repo/repo.json
    ```
 
-2. 从这个源安装 **DuoActionButton**。
+2. 从这个源安装 **DuoActionButton**。（**[Nethud-Duo](tweaks/Nethud-Duo/README.zh-CN.md)** 也在里面。）
 3. 点“注入”。
 4. 在“插件”里打开 DuoActionButton，选择每个操作要执行的动作。
 
@@ -77,6 +79,7 @@
 - `tweaks/DuoActionButton/package.json`：名称、版本、设置项，全部用英文。发布新版本时要提高 `version`；`id` 不要改
 - `tweaks/DuoActionButton/languages.json`：翻译。键是 `package.json` 里的英文原文，两边要一起改
 - `test/test.js`：点按逻辑和翻译是否齐全的测试（需要 node），只用替身对象，不能代替真机测试
+- `tweaks/Nethud-Duo/`、`test/nethud.js`：Nethud-Duo 的同类文件
 - `build.sh`：运行测试，并生成 jinsb 读取的 `repo/`。每次发布都要一起提交
 
 ### 原理

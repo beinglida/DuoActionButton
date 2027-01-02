@@ -6,6 +6,8 @@ A second Action button for the iPhone Duo, in the status bar. Tap, double-tap or
 
 By **beinglida** · Version 1.4 · [GitHub](https://github.com/beinglida/DuoActionButton) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram group](https://t.me/SDKShift)
 
+> This repository is a source for jinsb with two tweaks: **DuoActionButton** (this page) and **[Nethud-Duo](tweaks/Nethud-Duo/README.md)**, the network speed beside the bell.
+
 ## Features
 
 | Gesture on the status icons | Result | Default |
@@ -55,7 +57,7 @@ The choice of language and the links in the settings need a jinsb that knows `la
    https://raw.githubusercontent.com/beinglida/DuoActionButton/main/repo/repo.json
    ```
 
-2. Install **DuoActionButton** from it.
+2. Install **DuoActionButton** from it. (**[Nethud-Duo](tweaks/Nethud-Duo/README.md)** is there as well.)
 3. Tap **Inject**.
 4. Under **Tweaks > DuoActionButton**, choose what each gesture does.
 
@@ -77,6 +79,7 @@ The new IPA has to be signed again with a tool that keeps arm64e.
 - `tweaks/DuoActionButton/package.json`: name, version, settings, all in English. Raise `version` for every release; leave `id` as it is
 - `tweaks/DuoActionButton/languages.json`: the translations. The keys are the English texts of `package.json`; change both together
 - `test/test.js`: tests of the tap logic and of the translations being complete (needs node). They use stand-ins and do not replace a test on the phone
+- `tweaks/Nethud-Duo/`, `test/nethud.js`: the same for Nethud-Duo
 - `build.sh`: runs the tests and makes `repo/`, which jinsb reads. Commit it with every release
 
 ### How it works
