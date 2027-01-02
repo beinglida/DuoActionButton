@@ -1,5 +1,5 @@
-// CamControl-Duo - slide along Camera Control to set the brightness of the display. A script for jinsb: it lives in SpringBoard.
-// This is a first version for trying: it also writes what the button reports to the log.
+// CamControl-Duo - Camera Control of the iPhone Duo: a light press and a slide set the brightness of the display; one press, two presses
+// and a long press do what the settings say. A script for jinsb: it lives in SpringBoard.
 //
 // How the button comes in (SpringBoard and UIKit of 27.2.1): each change of it is an event of its own kind, which UIKit turns into a
 // _UIDynamicButton (-[_UIDynamicButtonEvent _setHIDEvent:]): touched or not, where, how hard, and a stage. The stages are those of
@@ -32,11 +32,12 @@ let engine = null; const tap = () => { if (pref("vibrate") === false) return; sa
 // those it went through on the way (phase 2), which stay where they were. Only the first counts. Phase 3 is the end of a stage: back to the
 // stage below, or, without a touch, the finger is gone. The position runs along the button, from about -0.5 to 0.5; the other one is no number.
 // now: { from: the position it is measured from, level: the brightness there, set: as it is, light: pressed lightly, since: sliding since, ... }
-let now = null, slidAt = 0, heard = 0;
-const START = 0.06, TRAVEL = 1.6, SLIP = 250;    // less is a finger that lies there; 0.6 of the button is the whole range; ms: a shorter slide before a full press is only the press
+let now = null, slipAt = 0, heard = 0;
+const START = 0.06, TRAVEL = 1.6, FAR = 0.15;    // less is a finger that lies there; 0.6 of the button is the whole range; a real slide goes this far
 const set = (n, level) => { n.set = level; n.control.setBrightnessLevel_animated_(level, false); };
-const slipped = () => now && now.since && Date.now() - now.since > SLIP || Date.now() - slidAt < SLIP;
-function stop(n) { if (!n.since) return; if (Date.now() - n.since > SLIP) slidAt = Date.now(); const c = n.control; n.since = 0; c.noteValueUpdatesDidEnd(); }
+// A full press is a slip of the finger only in the middle of a real slide: far, for a while, and still moving. Any other full press counts.
+const slipping = n => !!n.since && n.far > FAR && Date.now() - n.since > 400 && Date.now() - n.movedAt < 150;
+function stop(n) { if (!n.since) return; const c = n.control; n.since = 0; c.noteValueUpdatesDidEnd(); }
 function gone() { const n = now; if (!n) return; now = null; const slid = !!n.since; stop(n); if (pref("measure") !== false) log("finger gone: " + n.events + " events, from " + round(n.low) + " to " + round(n.high) + ", force up to " + round(n.most) + (slid ? ", brightness " + round(n.begin) + " -> " + round(n.set) + ", is " + round(n.control.brightnessLevel()) : ", no slide")); }
 function told(all) {
   let b = null, stage = -1, left = false;
@@ -45,28 +46,113 @@ function told(all) {
   const p = b._position(), at = Number.isFinite(p[1]) ? p[1] : p[0], force = Number(b._normalizedForce()); if (!Number.isFinite(at)) return;
   if (!heard++) log("first event: button " + b._physicalButton() + ", source " + b._physicalButtonSource());
   if (now && stage < LIGHT && Number(b._phase()) === 0) gone();       // a new touch, and the end of the last one was not heard
-  if (!now) now = { from: null, level: 0, set: 0, begin: 0, light: false, felt: false, since: 0, stage: -1, low: at, high: at, most: 0, events: 0, control: null };
+  if (!now) now = { from: null, level: 0, set: 0, begin: 0, light: false, felt: false, since: 0, start: 0, far: 0, mark: 0, movedAt: 0, full: false, done: false, stage: -1, low: at, high: at, most: 0, events: 0, control: null };
   const n = now; n.events++; n.most = Math.max(n.most, force); n.low = Math.min(n.low, at); n.high = Math.max(n.high, at);
   if (stage !== n.stage) { n.stage = stage; if (pref("measure") !== false) log("stage " + stage + " at " + round(at) + ", force " + round(force)); }
-  if (stage >= FULL) { if (n.since && !slipped()) { set(n, n.begin); stop(n); } if (!n.since) n.light = false; n.from = null; return; }    // pressed in full: that is for iOS
+  if (stage >= FULL) {                            // pressed in full: the slide before it was the shaking of the press, or the press is a slip
+    if (!n.full) { n.full = true; if (slipping(n)) slipAt = Date.now(); else { if (n.since && n.far <= FAR) set(n, n.begin); stop(n); n.done = true; } }
+    n.from = null; return;
+  }
+  n.full = false; if (n.done) return;              // nothing more with this touch: the finger comes up from the press
+  if (pref("slide") === false) return;
   if (!n.light && (pref("start") === "A touch" || stage >= LIGHT)) { n.light = true; n.from = null; if (stage >= LIGHT) { n.felt = true; tap(); } }
   if (!n.light) return; if (n.from === null) { n.from = at; n.level = n.set; return; }
   if (!n.since) {
     if (Math.abs(at - n.from) < START) return;
-    n.control = control(); n.begin = n.level = n.set = clamp(Number(n.control.brightnessLevel())); n.from = at; n.since = Date.now(); n.control.noteValueUpdatesWillBegin(); if (!n.felt) tap(); return;
+    n.control = control(); n.begin = n.level = n.set = clamp(Number(n.control.brightnessLevel())); n.from = n.start = n.mark = at; n.since = n.movedAt = Date.now(); n.control.noteValueUpdatesWillBegin(); if (!n.felt) tap(); return;
   }
+  n.far = Math.max(n.far, Math.abs(at - n.start)); if (Math.abs(at - n.mark) > 0.02) { n.mark = at; n.movedAt = Date.now(); }
   // (the position is taken to grow downwards, as everywhere in UIKit: up is brighter)
-  const way = pref("reverse") ? 1 : -1, want = clamp(n.level + way * (at - n.from) * TRAVEL * (Number(pref("speed")) || 1)), end = want === 0 || want === 1;
-  if (end) { n.level = want; n.from = at; }       // measured anew from the end: turning back counts at once
-  if (want === n.set || !end && Math.abs(want - n.set) < 0.004) return; if (end) tap();
+  const way = pref("reverse") ? 1 : -1, raw = clamp(n.level + way * (at - n.from) * TRAVEL * (Number(pref("speed")) || 1)), end = raw === 0 || raw === 1;
+  if (end) { n.level = raw; n.from = at; }         // measured anew from the end: turning back counts at once
+  // In steps: 33 % goes to 40 and 50 with steps of 10. A step is taken a little late, so that a still finger does not go back and forth.
+  const step = Math.min(50, Math.max(1, Math.round(Number(pref("step")) || 1))) / 100; if (!end && Math.abs(raw - n.set) < step * 0.6) return;
+  const want = end ? raw : clamp(Math.round(raw / step) * step); if (Math.abs(want - n.set) < 0.001) return; if (want === 0 || want === 1 || step >= 0.05) tap();
   set(n, want);
 }
 if (!hook("_UIDynamicButtonEvent", "_setHIDEvent:", (self, orig) => { orig(); safe("button", () => told(buttonsOf(self))); })) throw new Error("not on this version of iOS: no events of the button");
 
-// A full press at the end of a slide is a slip of the finger: no camera for it. Its release is kept back with it.
-const B = "SBCaptureHardwareButton"; let kept = false;
-if (!hook(B, "_handleButtonDownAtTimestamp:isAccessibilityEvent:", (self, orig) => { kept = !!slipped(); if (kept) log("a full press while sliding: left out"); else orig(); })) log("no press");
-if (!hook(B, "_handleButtonUpAtTimestamp:forDownTimestamp:isAccessibilityEvent:", (self, orig) => { if (!kept) orig(); kept = false; })) log("no release");
+// ---- what a press can do (as in DuoActionButton) ----
+// An app is given by its bundle identifier, by its name, or by a part of either. An exact match counts more than a part, a name
+// more than an identifier, and of several the one with the shortest name.
+const found = {};
+function bundleID(what) {
+  if (found[what]) return found[what]; const all = cls("SBApplicationController").sharedInstance();
+  if (all.applicationWithBundleIdentifier_(what)) return found[what] = what;
+  const ask = what.toLowerCase(); let best = null, rank = Infinity;
+  for (const a of items(all.allApplications())) {
+    if (a.hasHiddenTag()) continue; const id = String(a.bundleIdentifier() || ""), name = String(a.displayName() || "").trim(), n = name.toLowerCase(), i = id.toLowerCase();
+    const r = (n === ask ? 0 : i === ask ? 1 : n.startsWith(ask) ? 2 : n.includes(ask) ? 3 : i.includes(ask) ? 4 : Infinity) * 1000 + name.length; if (r < rank) { rank = r; best = id; }
+  }
+  if (!best) { log("no app " + what); return null; } log(what + " is " + best); return found[what] = best;
+}
+// Opens an app on the display in use. -launchApplicationWithIdentifier:suspended: names no display, and the iPhone Duo has two; the way
+// accessibility opens an app asks for the scene of the display in use first (SpringBoard of 27.2.1).
+function openApp(id) {
+  const a = cls("SBApplicationController").sharedInstance().applicationWithBundleIdentifier_(id); if (!a) { log("no app " + id); return; } let way = "the display in use";
+  try { cls("SBMainWorkspace").sharedInstance()._activateApplicationFromAccessibility_(a); }
+  catch (e) { log("open: " + e); way = "the older way"; app().launchApplicationWithIdentifier_suspended_(id, false); }
+  after(1.5, () => safe("open", () => { const s = a.processState(); log(id + " (" + way + "): " + (!s ? "not running" : s.isForeground() ? "in front" : "running, not in front")); }));
+}
+const ACTIONS = {
+  "Flashlight": () => { const c = cls("SBUIFlashlightController").sharedInstance(); c.setLevel_(c.level() ? 0 : 4); },
+  "Camera": () => openApp("com.apple.camera"),
+  "Silent mode": () => { const r = app().ringerControl(); r.setRingerMuted_withFeedback_reason_clientType_(!r._accessibilityIsRingerMuted(), true, "CamControl-Duo", 0); },
+  "Screenshot": () => app().takeScreenshot(),
+  "Lock": () => app()._simulateLockButtonPress(),
+  "ClipLog": () => post("com.34306.cliplog.toggle"),                  // (the tweak ClipLog of jinsb has to be on)
+  "App": what => { const id = what && bundleID(what); if (id) openApp(id); },
+  "Shortcut": what => { if (what) app().openURL_options_completionHandler_(cls("NSURL").URLWithString_("shortcuts://run-shortcut?name=" + encodeURIComponent(what)), {}, null); },
+};
+// A short tap of the Taptic Engine, as a button gives one. iOS gives its own with silent mode: not two of them.
+// [style of UIImpactFeedbackGenerator, how many]: heavy is the strongest single one there is, so more than that is several in a row.
+const STRENGTH = { "Light": [0, 1], "Medium": [1, 1], "Strong": [2, 1], "Very strong": [2, 4] }, engines = {};
+const strength = () => { const s = String(pref("strength")); return STRENGTH[s] ? s : "Strong"; }, vibrates = () => { const on = pref("vibrateAction"); return on !== false && on !== 0; };
+function buzz() {
+  const [style, times] = STRENGTH[strength()], one = () => safe("vibration", () => { if (!engines[style]) engines[style] = cls("UIImpactFeedbackGenerator").alloc().initWithStyle_(style); engines[style].impactOccurred(); });
+  one(); for (let n = 1; n < times; n++) after(n * 0.05, one);
+}
+const IOS = "As in iOS", target = how => String(pref(how + "Target") || "").trim(), choice = how => String(pref(how) || (how === "double" ? "Nothing" : IOS));
+function run(how) {                              // "single", "double" or "hold"
+  const action = choice(how), what = target(how); log(how + ": " + action); if (!ACTIONS[action]) return;
+  if ((what || (action !== "App" && action !== "Shortcut")) && vibrates() && action !== "Silent mode") buzz();
+  safe(action, () => ACTIONS[action](what));
+}
 
-let on = true; const look = () => safe("feel", () => feel(on && displayOn())); look(); every(2, look);
-onSwitch(x => { on = x; safe("end", gone); now = null; look(); });
+// ---- one press, two presses, a long press ----
+// iOS hears of a full press with these two messages, down and up (the recognizer of SBCaptureHardwareButton). While everything is left as
+// in iOS they are passed on as they come. Otherwise they are kept until it is clear what the press is, and one that is for iOS is then sent
+// to it with its own times. A camera app in front (or the page of Settings) gets every press: there the button is the shutter.
+const B = "SBCaptureHardwareButton", DOWN = "_handleButtonDownAtTimestamp:isAccessibilityEvent:", UP = "_handleButtonUpAtTimestamp:forDownTimestamp:isAccessibilityEvent:";
+let press = null, waiting = null, passing = false, own = false;      // the press that is down; the one that may become two; iOS has this press; our own message to iOS
+const any = x => { if (!x) return false; try { return Number(Array.isArray(x) ? x.length : x.count()) > 0; } catch (e) { return false; } };
+const wanted = self => ["_foregroundCaptureSceneTargets", "_buttonEventRequestingScenes"].find(k => { try { return any(self.valueForKey_(k)); } catch (e) { return false; } });
+const asInIOS = () => choice("single") === IOS && choice("double") === "Nothing" && choice("hold") === IOS;
+const seconds = (key, usual, least, most) => { const n = Number(pref(key)); return n >= least && n <= most ? n : usual; };
+function give(what, ...times) { own = true; try { const b = app().captureHardwareButton(); if (what === DOWN) b._handleButtonDownAtTimestamp_isAccessibilityEvent_(times[0], false); else b._handleButtonUpAtTimestamp_forDownTimestamp_isAccessibilityEvent_(times[0], times[1], false); } finally { own = false; } }
+function single(p) { if (choice("single") === IOS) { log("one press: for iOS"); safe("press", () => { give(DOWN, p.down); give(UP, p.up, p.down); }); } else run("single"); }
+function pressed(self, time) {
+  if (waiting) { waiting = null; press = { used: true }; after(0, () => run("double")); return; }
+  const p = press = { down: time, up: 0, used: false, ios: false };
+  after(seconds("holdTime", 0.5, 0.3, 1.5), () => {
+    if (press !== p || p.used) return; p.used = true;
+    if (choice("hold") === IOS) { p.ios = true; log("long press: for iOS"); safe("press", () => give(DOWN, p.down)); } else run("hold");
+  });
+}
+function released(time) {
+  const p = press; press = null; if (!p || p.used) return;
+  p.up = time; if (choice("double") === "Nothing") { after(0, () => single(p)); return; }
+  waiting = p; after(seconds("timeout", 0.3, 0.15, 1), () => { if (waiting === p) { waiting = null; single(p); } });
+}
+let kept = false;
+const downs = hook(B, DOWN, (self, orig, time, byAccessibility) => {
+  if (own) return orig(); kept = Date.now() - slipAt < 300; if (kept) { log("a full press in the middle of a slide: left out"); return; }
+  const why = byAccessibility ? "accessibility" : asInIOS() ? "all as in iOS" : !displayOn() ? "the display is off" : wanted(self); passing = !!why; log("pressed" + (why ? ", passed on to iOS: " + why : "")); if (passing) { waiting = null; press = null; orig(); } else pressed(self, time);
+});
+const ups = downs && hook(B, UP, (self, orig, time, down) => { if (own) return orig(); if (kept) { kept = false; return; } if (passing) { passing = false; orig(); } else if (press && !press.ios) released(time); else { press = null; orig(); } });
+if (!downs || !ups) log("not on this version of iOS: a press stays as it is");
+hook(B, "cancelHardwareButtonPress", (self, orig) => { const ours = press && !press.ios; press = null; passing = kept = false; if (!ours) orig(); });
+
+let on = true; const look = () => safe("feel", () => feel(on && pref("slide") !== false && displayOn())); look(); every(2, look);
+onSwitch(x => { on = x; safe("end", gone); now = press = waiting = null; passing = kept = false; look(); });
+onPrefs(look);
