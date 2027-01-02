@@ -1,11 +1,11 @@
 {
   "id": "ClipLog-Duo",
   "name": "ClipLog-Duo",
-  "version": "1.0",
+  "version": "1.0.1",
   "author": "beinglida, based on ClipLog of jinsb",
   "section": "iPhone Duo",
   "only": "duo",
-  "description": "A history of what you copied, text and images, in a panel over any app. Opens with a long swipe up that starts on the keyboard, or with the action \"ClipLog\" of DuoActionButton. Answers the \"Allow Paste\" question of iOS for you, if you want that. From ClipLog of jinsb: switch that one off before you use this.",
+  "description": "A history of what you copied, text and images, in a panel over any app. Opens with a long swipe up that starts on the keyboard, or with the action \"ClipLog\" of ActionButton-Duo. Answers the \"Allow Paste\" question of iOS for you, if you want that. From ClipLog of jinsb: switch that one off before you use this.",
   "prefs": [
     {"key": "allow", "title": "When iOS asks to allow the paste", "kind": "choice", "default": "Show the question", "options": ["Show the question", "Always allow", "Never allow"]},
     {"key": "open", "title": "Opens with a swipe up", "kind": "choice", "default": "On the keyboard", "options": ["On the keyboard", "At the right edge", "At the left edge", "Off"]},

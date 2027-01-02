@@ -4,11 +4,11 @@
 
 保存你复制过的文字和图片，在任何 App 上方的面板里查看。
 
-作者 **beinglida**，基于 jinsb 的 ClipLog · 版本 1.0 · [GitHub](https://github.com/beinglida/jinsb-tweaks-Sheldon) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram 群组](https://t.me/SDKShift)
+作者 **beinglida**，基于 jinsb 的 ClipLog · 版本 1.0.1 · [GitHub](https://github.com/beinglida/jinsb-tweaks-Sheldon) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram 群组](https://t.me/SDKShift)
 
 ## 功能
 
-- **随处打开**：从键盘开始长距离上滑，或者从屏幕左、右边缘上滑。也可以在 DuoActionButton 里选“ClipLog”动作。
+- **随处打开**：从键盘开始长距离上滑，或者从屏幕左、右边缘上滑。也可以在 ActionButton-Duo 里选“ClipLog”动作。
 - **点一下再次使用**：条目会重新复制，还可以立即粘贴到当前输入框。
 - **收藏**：左滑条目可以收藏到最上面，或者删除。
 - **自动回答“允许粘贴”**：在其他 App 或 Mac 上复制内容后，iOS 每次都会询问。在“iOS 询问是否允许粘贴时”里选“始终允许”或“始终不允许”，就不再弹窗。

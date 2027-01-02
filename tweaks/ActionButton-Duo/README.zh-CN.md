@@ -1,10 +1,10 @@
-# DuoActionButton
+# ActionButton-Duo
 
 [English](README.md) | **简体中文**
 
 给 iPhone Duo 加上第二个操作按钮，就在状态栏上。点一下、连点两下或长按状态图标（Wi-Fi、时钟、电池），就会执行你选的动作，不再打开控制中心。
 
-作者 **beinglida** · 版本 1.4 · [GitHub](https://github.com/beinglida/jinsb-tweaks-Sheldon) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram 群组](https://t.me/SDKShift)
+作者 **beinglida** · 版本 1.5 · 1.4 及以前叫 DuoActionButton · [GitHub](https://github.com/beinglida/jinsb-tweaks-Sheldon) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram 群组](https://t.me/SDKShift)
 
 ## 功能
 
@@ -12,7 +12,8 @@
 |---|---|---|
 | 点一下 | 自选动作 | 手电筒 |
 | 连点两下 | 自选动作 | 相机 |
-| 长按（0.4 秒） | 自选动作 | 打开指定的 App，没有填写时不起作用 |
+| 长按（0.4 秒，可调） | 自选动作 | 打开指定的 App，没有填写时不起作用 |
+| 左右滑动 | 调节屏幕亮度，向右变亮；可以关闭 | 开 |
 | 从右上角下滑 | 控制中心，与 iOS 原来一样 | |
 
 **可选动作**
@@ -25,6 +26,8 @@
 | 截屏 | 截取屏幕 |
 | 锁定 | 锁定手机 |
 | ClipLog | 打开 jinsb 的 ClipLog（jinsb 需要在运行） |
+| 翻译屏幕 | 在原位置翻译屏幕（需要 Translate-Duo） |
+| 微信扫一扫 | 打开微信的扫码界面 |
 | App | 打开你指定的任意 App |
 | 快捷指令 | 按名称运行快捷指令 |
 | 无 | 这个操作不执行动作 |
@@ -55,13 +58,13 @@
    https://raw.githubusercontent.com/beinglida/jinsb-tweaks-Sheldon/main/repo/repo.json
    ```
 
-2. 从这个源安装 **DuoActionButton**。
+2. 从这个源安装 **ActionButton-Duo**。
 3. 点“注入”。
-4. 在“插件”里打开 DuoActionButton，选择每个操作要执行的动作。
+4. 在“插件”里打开 ActionButton-Duo，选择每个操作要执行的动作。
 
 也可以直接放进 jinsb 的 IPA：
 
-    python3 tools/add_to_ipa.py jinsb.ipa jinsb-with-DuoActionButton.ipa
+    python3 tools/add_to_ipa.py jinsb.ipa jinsb-with-ActionButton-Duo.ipa
 
 新的 IPA 需要重新签名，签名工具必须保留 arm64e。
 
@@ -76,7 +79,7 @@
 - `tweak.js`：插件本身
 - `package.json`：名称、版本、设置项，全部用英文。发布新版本时要提高 `version`；`id` 不要改
 - `languages.json`：翻译。键是 `package.json` 里的英文原文，两边要一起改
-- `../../test/test.js`：点按逻辑和翻译是否齐全的测试（需要 node），只用替身对象，不能代替真机测试
+- `../../test/actionbutton.js`：点按逻辑和翻译是否齐全的测试（需要 node），只用替身对象，不能代替真机测试
 - `../../build.sh`：运行测试，并生成 jinsb 读取的 `repo/`。每次发布都要一起提交
 
 ### 原理

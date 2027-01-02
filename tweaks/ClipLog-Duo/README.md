@@ -4,11 +4,11 @@
 
 A history of what you copied, text and images, in a panel over any app.
 
-By **beinglida**, based on ClipLog of jinsb · Version 1.0 · [GitHub](https://github.com/beinglida/jinsb-tweaks-Sheldon) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram group](https://t.me/SDKShift)
+By **beinglida**, based on ClipLog of jinsb · Version 1.0.1 · [GitHub](https://github.com/beinglida/jinsb-tweaks-Sheldon) · [X @dreamer_in_ca](https://x.com/dreamer_in_ca) · [Telegram group](https://t.me/SDKShift)
 
 ## Features
 
-- **Opens anywhere**: a long swipe up that starts on the keyboard, or from the left or right edge of the screen. Or give DuoActionButton the action "ClipLog".
+- **Opens anywhere**: a long swipe up that starts on the keyboard, or from the left or right edge of the screen. Or give ActionButton-Duo the action "ClipLog".
 - **Tap to use again**: an entry is copied, and pasted at once into the field you are in, if you like.
 - **Favourites**: swipe an entry to keep it on top, or to delete it.
 - **"Allow Paste" answered for you**: iOS asks each time something was copied in another app or on your Mac. Choose *Always allow* or *Never allow* under *When iOS asks to allow the paste*, and the question no longer shows.

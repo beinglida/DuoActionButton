@@ -1,6 +1,6 @@
 {
  "name": "beinglida",
- "description": "Tweaks for the iPhone Duo: DuoActionButton, Nethud-Duo, 2nd-Duo, ClipLog-Duo, CamControl-Duo and Translate-Duo.",
+ "description": "Tweaks for the iPhone Duo: ActionButton-Duo, Nethud-Duo, 2nd-Duo, ClipLog-Duo, CamControl-Duo and Translate-Duo.",
  "packages": [
   {
    "id": "2nd-Duo",
@@ -15,41 +15,41 @@
    "icon": "icons/2nd-Duo.png"
   },
   {
-   "id": "CamControl-Duo",
-   "name": "CamControl-Duo",
-   "version": "0.8",
-   "author": "beinglida",
-   "description": "Camera Control of the iPhone Duo, your way: one press, two presses and a long press each do what you choose, and a light press with a slide sets the brightness of the display. A version for trying.",
-   "section": "iPhone Duo",
-   "only": "duo",
-   "file": "packages/CamControl-Duo-0.8.json",
-   "sha256": "2dc81b2cbb0727e17d68acf69c4e4b6d77cfc5701e2d83cd013630d50c8296d0",
-   "icon": "icons/CamControl-Duo.png"
-  },
-  {
-   "id": "ClipLog-Duo",
-   "name": "ClipLog-Duo",
-   "version": "1.0",
-   "author": "beinglida, based on ClipLog of jinsb",
-   "description": "A history of what you copied, text and images, in a panel over any app. Opens with a long swipe up that starts on the keyboard, or with the action \"ClipLog\" of DuoActionButton. Answers the \"Allow Paste\" question of iOS for you, if you want that. From ClipLog of jinsb: switch that one off before you use this.",
-   "section": "iPhone Duo",
-   "only": "duo",
-   "file": "packages/ClipLog-Duo-1.0.json",
-   "sha256": "a167420ef83c6b4b21d6913860e68dde1f0b4377bc51c86da4919866f5e2d911",
-   "icon": "icons/ClipLog-Duo.png"
-  },
-  {
    "id": "DuoActionButton",
-   "name": "DuoActionButton",
-   "version": "1.4",
+   "name": "ActionButton-Duo",
+   "version": "1.5",
    "author": "beinglida",
    "description": "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.",
    "section": "iPhone Duo",
    "only": "duo",
    "readyMade": true,
-   "file": "packages/DuoActionButton-1.4.json",
-   "sha256": "626fb77041192675a3f037cd6d5a021b5edb9bd0fa55de369ab6daad7ca9417a",
+   "file": "packages/DuoActionButton-1.5.json",
+   "sha256": "a5beb543da0a38a1ff37edfec18f55abf2dee3f39277ef32bedfb9ec62b201d1",
    "icon": "icons/DuoActionButton.png"
+  },
+  {
+   "id": "CamControl-Duo",
+   "name": "CamControl-Duo",
+   "version": "0.9",
+   "author": "beinglida",
+   "description": "Camera Control of the iPhone Duo, your way: one press, two presses and a long press each do what you choose, and a light press with a slide sets the brightness of the display. A version for trying.",
+   "section": "iPhone Duo",
+   "only": "duo",
+   "file": "packages/CamControl-Duo-0.9.json",
+   "sha256": "e4903224729b562db507763e463acf7ea7491761e79609fa7e3168dae80d5705",
+   "icon": "icons/CamControl-Duo.png"
+  },
+  {
+   "id": "ClipLog-Duo",
+   "name": "ClipLog-Duo",
+   "version": "1.0.1",
+   "author": "beinglida, based on ClipLog of jinsb",
+   "description": "A history of what you copied, text and images, in a panel over any app. Opens with a long swipe up that starts on the keyboard, or with the action \"ClipLog\" of ActionButton-Duo. Answers the \"Allow Paste\" question of iOS for you, if you want that. From ClipLog of jinsb: switch that one off before you use this.",
+   "section": "iPhone Duo",
+   "only": "duo",
+   "file": "packages/ClipLog-Duo-1.0.1.json",
+   "sha256": "646ad0dd6b9210ff463637f06b5262316fccb297377045d78367760a49abf25d",
+   "icon": "icons/ClipLog-Duo.png"
   },
   {
    "id": "Nethud-Duo",

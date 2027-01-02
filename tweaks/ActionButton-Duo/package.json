@@ -1,0 +1,199 @@
+{
+  "id": "DuoActionButton",
+  "name": "ActionButton-Duo",
+  "version": "1.5",
+  "author": "beinglida",
+  "section": "iPhone Duo",
+  "only": "duo",
+  "readyMade": true,
+  "description": "Turns the status icons of the iPhone Duo (Wi-Fi, clock, battery) into a second Action button: one tap, two taps and a long press each do what you choose, instead of opening Control Center. A long press can open an app of your choice. Swiping down from the top right corner still opens Control Center.",
+  "prefs": [
+    {
+      "key": "single",
+      "title": "One tap",
+      "kind": "choice",
+      "default": "Flashlight",
+      "options": [
+        "As in iOS",
+        "Nothing",
+        "Flashlight",
+        "Camera",
+        "Silent mode",
+        "Screenshot",
+        "Lock",
+        "ClipLog",
+        "Translate screen",
+        "WeChat Scan",
+        "App",
+        "Shortcut"
+      ]
+    },
+    {
+      "key": "singleTarget",
+      "title": "One tap: app or shortcut",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "double",
+      "title": "Two taps",
+      "kind": "choice",
+      "default": "Camera",
+      "options": [
+        "Nothing",
+        "Flashlight",
+        "Camera",
+        "Silent mode",
+        "Screenshot",
+        "Lock",
+        "ClipLog",
+        "Translate screen",
+        "WeChat Scan",
+        "App",
+        "Shortcut"
+      ]
+    },
+    {
+      "key": "doubleTarget",
+      "title": "Two taps: app or shortcut",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "hold",
+      "title": "Long press",
+      "kind": "choice",
+      "default": "App",
+      "options": [
+        "Nothing",
+        "Flashlight",
+        "Camera",
+        "Silent mode",
+        "Screenshot",
+        "Lock",
+        "ClipLog",
+        "Translate screen",
+        "WeChat Scan",
+        "App",
+        "Shortcut"
+      ]
+    },
+    {
+      "key": "holdTarget",
+      "title": "Long press: app or shortcut",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "timeout",
+      "title": "Time for the second tap (s)",
+      "kind": "slider",
+      "default": 0.3,
+      "min": 0.2,
+      "max": 1,
+      "step": 0.05
+    },
+    {
+      "key": "holdTime",
+      "title": "A long press takes (s)",
+      "kind": "slider",
+      "default": 0.4,
+      "min": 0.3,
+      "max": 1.5,
+      "step": 0.1
+    },
+    {
+      "key": "vibrate",
+      "title": "Vibrate when an action runs",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "strength",
+      "title": "Vibration strength",
+      "kind": "choice",
+      "default": "Strong",
+      "options": [
+        "Light",
+        "Medium",
+        "Strong",
+        "Very strong"
+      ]
+    },
+    {
+      "key": "torch",
+      "title": "Flashlight animation",
+      "kind": "choice",
+      "default": "As in iOS",
+      "options": [
+        "As in iOS",
+        "Without blur",
+        "None"
+      ]
+    },
+    {
+      "key": "slide",
+      "title": "Slide sideways to set the brightness",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "step",
+      "title": "Brightness changes in steps of (%)",
+      "kind": "slider",
+      "default": 1,
+      "min": 1,
+      "max": 25,
+      "step": 1
+    },
+    {
+      "key": "speed",
+      "title": "Speed of the slide",
+      "kind": "slider",
+      "default": 1,
+      "min": 0.5,
+      "max": 3,
+      "step": 0.1
+    },
+    {
+      "key": "reverse",
+      "title": "Other direction",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "vibrateSlide",
+      "title": "Vibrate while sliding",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "kind": "link",
+      "title": "GitHub: beinglida/jinsb-tweaks-Sheldon",
+      "url": "https://github.com/beinglida/jinsb-tweaks-Sheldon"
+    },
+    {
+      "kind": "link",
+      "title": "X: @dreamer_in_ca",
+      "url": "https://x.com/dreamer_in_ca"
+    },
+    {
+      "kind": "link",
+      "title": "Telegram: t.me/SDKShift",
+      "url": "https://t.me/SDKShift"
+    },
+    {
+      "kind": "note",
+      "title": "For \"App\" enter its name as on the Home Screen (Safari) or its bundle ID (com.google.ios.youtube); a part is enough. For \"Shortcut\" enter its name. A long press does nothing until an app is given. With \"Nothing\" for two taps, one tap acts at once."
+    },
+    {
+      "kind": "note",
+      "title": "\"As in iOS\" for one tap opens Control Center. Slide a finger sideways on the icons to set the brightness, to the right for brighter. \"Translate screen\" needs Translate-Duo."
+    },
+    {
+      "kind": "note",
+      "older": true,
+      "title": "Author: beinglida\nX: @dreamer_in_ca\nTelegram: t.me/SDKShift\nGitHub: beinglida/jinsb-tweaks-Sheldon"
+    }
+  ]
+}

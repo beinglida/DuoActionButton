@@ -31,7 +31,7 @@ By **beinglida**, based on NetHUD of jinsb · Version 1.0.2 · [GitHub](https://
 
 2. Install **Nethud-Duo** from it, switch off **NetHUD** under **Tweaks**, and tap **Inject**.
 
-With DuoActionButton installed too, a long press on the bell runs the action of Nethud-Duo, and one on the other status icons that of DuoActionButton.
+With ActionButton-Duo installed too, a long press on the bell runs the action of Nethud-Duo, and one on the other status icons that of ActionButton-Duo.
 
 ## Credits
 

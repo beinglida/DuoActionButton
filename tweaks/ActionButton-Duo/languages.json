@@ -31,7 +31,16 @@
    "Flashlight animation": "手电筒动画",
    "As in iOS": "与 iOS 相同",
    "Without blur": "去掉模糊",
-   "None": "不显示"
+   "None": "不显示",
+   "Translate screen": "翻译屏幕",
+   "WeChat Scan": "微信扫一扫",
+   "A long press takes (s)": "长按需要的时间（秒）",
+   "Slide sideways to set the brightness": "左右滑动调节亮度",
+   "Brightness changes in steps of (%)": "亮度每次变化（%）",
+   "Speed of the slide": "滑动速度",
+   "Other direction": "反方向",
+   "Vibrate while sliding": "滑动时震动",
+   "\"As in iOS\" for one tap opens Control Center. Slide a finger sideways on the icons to set the brightness, to the right for brighter. \"Translate screen\" needs Translate-Duo.": "“点一下”设为“与 iOS 相同”会打开控制中心。在图标上左右滑动手指可以调节亮度，向右变亮。“翻译屏幕”需要 Translate-Duo。"
   }
  },
  {
@@ -66,7 +75,16 @@
    "Flashlight animation": "手電筒動畫",
    "As in iOS": "與 iOS 相同",
    "Without blur": "去除模糊",
-   "None": "不顯示"
+   "None": "不顯示",
+   "Translate screen": "翻譯螢幕",
+   "WeChat Scan": "微信掃一掃",
+   "A long press takes (s)": "長按需要的時間（秒）",
+   "Slide sideways to set the brightness": "左右滑動調整亮度",
+   "Brightness changes in steps of (%)": "亮度每次變化（%）",
+   "Speed of the slide": "滑動速度",
+   "Other direction": "反方向",
+   "Vibrate while sliding": "滑動時震動",
+   "\"As in iOS\" for one tap opens Control Center. Slide a finger sideways on the icons to set the brightness, to the right for brighter. \"Translate screen\" needs Translate-Duo.": "「點一下」設為「與 iOS 相同」會打開控制中心。在圖示上左右滑動手指可以調整亮度，向右變亮。「翻譯螢幕」需要 Translate-Duo。"
   }
  },
  {
@@ -101,7 +119,16 @@
    "Flashlight animation": "フラッシュライトのアニメーション",
    "As in iOS": "iOSと同じ",
    "Without blur": "ぼかしなし",
-   "None": "表示しない"
+   "None": "表示しない",
+   "Translate screen": "画面を翻訳",
+   "WeChat Scan": "WeChatスキャン",
+   "A long press takes (s)": "長押しの時間（秒）",
+   "Slide sideways to set the brightness": "横にスライドして明るさを調整",
+   "Brightness changes in steps of (%)": "明るさの変化の単位（%）",
+   "Speed of the slide": "スライドの速さ",
+   "Other direction": "逆方向",
+   "Vibrate while sliding": "スライド中に振動",
+   "\"As in iOS\" for one tap opens Control Center. Slide a finger sideways on the icons to set the brightness, to the right for brighter. \"Translate screen\" needs Translate-Duo.": "1回タップを「iOSと同じ」にするとコントロールセンターが開きます。アイコンの上で指を横にスライドすると明るさが変わり、右で明るくなります。「画面を翻訳」には Translate-Duo が必要です。"
   }
  },
  {
@@ -136,7 +163,16 @@
    "Flashlight animation": "손전등 애니메이션",
    "As in iOS": "iOS와 동일",
    "Without blur": "흐림 효과 없음",
-   "None": "표시 안 함"
+   "None": "표시 안 함",
+   "Translate screen": "화면 번역",
+   "WeChat Scan": "WeChat 스캔",
+   "A long press takes (s)": "길게 누르는 시간(초)",
+   "Slide sideways to set the brightness": "좌우로 밀어 밝기 조절",
+   "Brightness changes in steps of (%)": "밝기 변경 단위(%)",
+   "Speed of the slide": "밀기 속도",
+   "Other direction": "반대 방향",
+   "Vibrate while sliding": "미는 동안 진동",
+   "\"As in iOS\" for one tap opens Control Center. Slide a finger sideways on the icons to set the brightness, to the right for brighter. \"Translate screen\" needs Translate-Duo.": "한 번 탭을 ‘iOS와 동일’로 하면 제어 센터가 열립니다. 아이콘 위에서 손가락을 좌우로 밀면 밝기가 바뀌며, 오른쪽이 더 밝습니다. ‘화면 번역’에는 Translate-Duo가 필요합니다."
   }
  },
  {
@@ -171,7 +207,16 @@
    "Flashlight animation": "Animación de la linterna",
    "As in iOS": "Como en iOS",
    "Without blur": "Sin desenfoque",
-   "None": "Ninguna"
+   "None": "Ninguna",
+   "Translate screen": "Traducir la pantalla",
+   "WeChat Scan": "Escáner de WeChat",
+   "A long press takes (s)": "Duración de la pulsación larga (s)",
+   "Slide sideways to set the brightness": "Deslizar a los lados para el brillo",
+   "Brightness changes in steps of (%)": "El brillo cambia en pasos de (%)",
+   "Speed of the slide": "Velocidad del deslizamiento",
+   "Other direction": "Dirección contraria",
+   "Vibrate while sliding": "Vibrar al deslizar",
+   "\"As in iOS\" for one tap opens Control Center. Slide a finger sideways on the icons to set the brightness, to the right for brighter. \"Translate screen\" needs Translate-Duo.": "«Como en iOS» para un toque abre el Centro de control. Desliza un dedo a los lados sobre los iconos para ajustar el brillo; a la derecha, más brillo. «Traducir la pantalla» necesita Translate-Duo."
   }
  },
  {
@@ -206,7 +251,16 @@
    "Flashlight animation": "Animation de la lampe torche",
    "As in iOS": "Comme dans iOS",
    "Without blur": "Sans flou",
-   "None": "Aucune"
+   "None": "Aucune",
+   "Translate screen": "Traduire l’écran",
+   "WeChat Scan": "Scanner WeChat",
+   "A long press takes (s)": "Durée de l’appui long (s)",
+   "Slide sideways to set the brightness": "Glisser sur le côté pour la luminosité",
+   "Brightness changes in steps of (%)": "Variation de la luminosité par pas de (%)",
+   "Speed of the slide": "Vitesse du glissement",
+   "Other direction": "Sens inverse",
+   "Vibrate while sliding": "Vibrer pendant le glissement",
+   "\"As in iOS\" for one tap opens Control Center. Slide a finger sideways on the icons to set the brightness, to the right for brighter. \"Translate screen\" needs Translate-Duo.": "« Comme dans iOS » pour un toucher ouvre le centre de contrôle. Glissez un doigt sur le côté sur les icônes pour régler la luminosité, vers la droite pour plus de lumière. « Traduire l’écran » nécessite Translate-Duo."
   }
  },
  {
@@ -241,7 +295,16 @@
    "Flashlight animation": "Animation der Taschenlampe",
    "As in iOS": "Wie in iOS",
    "Without blur": "Ohne Unschärfe",
-   "None": "Keine"
+   "None": "Keine",
+   "Translate screen": "Bildschirm übersetzen",
+   "WeChat Scan": "WeChat-Scan",
+   "A long press takes (s)": "Dauer des langen Drückens (s)",
+   "Slide sideways to set the brightness": "Seitlich wischen für die Helligkeit",
+   "Brightness changes in steps of (%)": "Helligkeit ändert sich in Schritten von (%)",
+   "Speed of the slide": "Geschwindigkeit beim Wischen",
+   "Other direction": "Andere Richtung",
+   "Vibrate while sliding": "Beim Wischen vibrieren",
+   "\"As in iOS\" for one tap opens Control Center. Slide a finger sideways on the icons to set the brightness, to the right for brighter. \"Translate screen\" needs Translate-Duo.": "„Wie in iOS“ bei einmal Tippen öffnet das Kontrollzentrum. Wische auf den Symbolen seitlich, um die Helligkeit zu ändern, nach rechts wird es heller. „Bildschirm übersetzen“ braucht Translate-Duo."
   }
  },
  {
@@ -276,7 +339,16 @@
    "Flashlight animation": "Hiệu ứng đèn pin",
    "As in iOS": "Như iOS",
    "Without blur": "Không làm mờ",
-   "None": "Không hiển thị"
+   "None": "Không hiển thị",
+   "Translate screen": "Dịch màn hình",
+   "WeChat Scan": "Quét WeChat",
+   "A long press takes (s)": "Thời gian nhấn giữ (giây)",
+   "Slide sideways to set the brightness": "Vuốt ngang để chỉnh độ sáng",
+   "Brightness changes in steps of (%)": "Mỗi bước thay đổi độ sáng (%)",
+   "Speed of the slide": "Tốc độ vuốt",
+   "Other direction": "Hướng ngược lại",
+   "Vibrate while sliding": "Rung khi vuốt",
+   "\"As in iOS\" for one tap opens Control Center. Slide a finger sideways on the icons to set the brightness, to the right for brighter. \"Translate screen\" needs Translate-Duo.": "“Như iOS” cho một lần chạm sẽ mở Trung tâm điều khiển. Vuốt ngang trên các biểu tượng để chỉnh độ sáng, sang phải là sáng hơn. “Dịch màn hình” cần Translate-Duo."
   }
  }
 ]

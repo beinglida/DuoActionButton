@@ -31,7 +31,7 @@
 
 2. 从里面安装 **Nethud-Duo**，在“插件”里关闭 **NetHUD**，再点“注入”。
 
-如果也装了 DuoActionButton：长按铃铛执行 Nethud-Duo 的动作，长按其他状态图标执行 DuoActionButton 的动作。
+如果也装了 ActionButton-Duo：长按铃铛执行 Nethud-Duo 的动作，长按其他状态图标执行 ActionButton-Duo 的动作。
 
 ## 致谢
 

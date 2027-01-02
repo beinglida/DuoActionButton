@@ -88,7 +88,7 @@ function told(all) {
 }
 if (!hook("_UIDynamicButtonEvent", "_setHIDEvent:", (self, orig) => { orig(); safe("button", () => told(buttonsOf(self))); })) throw new Error("not on this version of iOS: no events of the button");
 
-// ---- what a press can do (as in DuoActionButton) ----
+// ---- what a press can do (as in ActionButton-Duo) ----
 // An app is given by its bundle identifier, by its name, or by a part of either. An exact match counts more than a part, a name
 // more than an identifier, and of several the one with the shortest name.
 const found = {};
@@ -138,6 +138,8 @@ function buzz() {
   const [style, times] = STRENGTH[strength()], one = () => safe("vibration", () => { if (!engines[style]) engines[style] = cls("UIImpactFeedbackGenerator").alloc().initWithStyle_(style); engines[style].impactOccurred(); });
   one(); for (let n = 1; n < times; n++) after(n * 0.05, one);
 }
+let felt = strength() + vibrates();
+onPrefs(() => { const now = strength() + vibrates(); if (now === felt) return; felt = now; if (vibrates()) after(0, buzz); });        // a new choice can be felt at once
 const IOS = "As in iOS", target = how => String(pref(how + "Target") || "").trim(), choice = how => String(pref(how) || (how === "double" ? "Nothing" : IOS));
 function run(how) {                              // "single", "double" or "hold"
   const action = choice(how), what = target(how); log(how + ": " + action); if (!ACTIONS[action]) return;
@@ -176,6 +178,35 @@ const downs = hook(B, DOWN, (self, orig, time, byAccessibility) => {
 const ups = downs && hook(B, UP, (self, orig, time, down) => { if (own) return orig(); if (kept) { kept = false; return; } if (passing) { passing = false; orig(); } else if (press && !press.ios) released(time); else { press = null; orig(); } });
 if (!downs || !ups) log("not on this version of iOS: a press stays as it is");
 hook(B, "cancelHardwareButtonPress", (self, orig) => { const ours = press && !press.ios; press = null; passing = kept = false; if (!ours) orig(); });
+
+{
+// ---- what iOS shows while the flashlight is on ---- (as in ActionButton-Duo; with both tweaks, each leaves out what its own setting says)
+// It is an activity of the Dynamic Island. SpringBoard (27.2.1) makes it when it hears of the new level; not told, it shows nothing. The
+// blur comes from three places: the container of the island and the views in it, each with a radius of its own, and a layer under the
+// island that blurs what lies around it while it is large (the variableBlurView of its controller).
+let lit = false, litAt = 0;
+const light = () => pref("torch"), noBlur = () => light() === "Without blur" && (lit || Date.now() - litAt < 2000);
+safe("flashlight", () => { lit = cls("SBUIFlashlightController").sharedInstance().level() > 0; });
+for (const sel of ["flashlightLevelDidChange:", "flashlightAvailabilityDidChange:"]) if (!hook("SBFlashlightActivityManager", sel, (self, orig) => {
+  safe("flashlight", () => { const now = cls("SBUIFlashlightController").sharedInstance().level() > 0; if (now !== lit) { lit = now; litAt = Date.now(); told = false; after(2.1, () => safe("blur around", settle)); } for (const v of views(AROUND)) around(v); });
+  if (light() === "None" && lit) return;          // (off is always passed on: what is there has to go)
+  orig();
+})) log("no " + sel);
+let told = false;
+const AROUND = "SBSystemApertureBackgroundBlurView", still = new Map();      // the views whose blur rests
+const backdrops = (layer, depth = 0) => (layer.isKindOfClass_(cls("CABackdropLayer")) ? [layer] : []).concat(depth < 4 ? items(layer.sublayers()).flatMap(l => backdrops(l, depth + 1)) : []);
+function around(v, off = noBlur()) {              // a backdrop layer that is not enabled shows nothing; iOS hides and moves the view as ever
+  const id = String(v.hash()); if (still.has(id) === off) return; const layers = backdrops(v.layer()); for (const l of layers) l.setEnabled_(!off);
+  if (off) still.set(id, v); else still.delete(id); log("blur around the island " + (off ? "off" : "on") + " (" + String(v.class()) + ", " + layers.length + " layer(s))");
+}
+function settle(all) { for (const v of [...still.values()]) if (all === true || !noBlur()) around(v, false); }
+if (!hook("SBSystemApertureViewController", "variableBlurView", (self, orig) => { const v = orig(); if (v && (still.size || noBlur())) safe("blur around", () => around(v)); return v; })) log("no variableBlurView");
+onPrefs(() => safe("blur around", settle));
+for (const [name, sel] of [["SBSystemApertureContainerView", "setBlurRadius:"], ["UIView", "setSauiBlurRadius:"]]) if (!hook(name, sel, (self, orig, radius) => {
+  if (!(radius > 0) || !noBlur()) return orig(); if (!told) { told = true; log("blur of " + radius + " left out (" + name + ")"); } orig(0);
+})) log("no " + sel);
+onSwitch(on => { if (!on) safe("blur around", () => settle(true)); });
+}
 
 let on = true; const look = () => safe("feel", () => { if (on && whose()) gone(); feel(on && !taken && pref("slide") !== false && displayOn()); }); look(); every(1, look);
 let soon = false; if (!hook(B, "_processZStackParticipantSettings:", (self, orig) => { orig(); if (!soon) { soon = true; after(0, () => { soon = false; look(); }); } })) log("no word of what is in front: looked at every second");
