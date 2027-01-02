@@ -22,40 +22,51 @@ function feel(on) {
 }
 
 // ---- the brightness ----
-function screen() { try { const s = app().windowSceneManager().activeDisplayWindowScene(); if (s && s.screen()) return s.screen(); } catch (e) { } return cls("UIScreen").mainScreen(); }
+// (UIScreen's setBrightness: is for apps: it asks SpringBoard, and does nothing in SpringBoard itself. This is what the keys of a keyboard use.)
+const DISPLAY = 1;                               // the route: 1 is the display, 2 the keyboard
+const control = () => { const c = app().brightnessControl(), d = c && c._controllerForRoute_(DISPLAY); if (!d) throw new Error("no brightness control"); return d; };
 let engine = null; const tap = () => { if (pref("vibrate") === false) return; safe("vibration", () => { if (!engine) engine = cls("UIImpactFeedbackGenerator").alloc().initWithStyle_(0); engine.impactOccurred(); }); };
 
 // ---- a finger on the button ----
-// now: { from: the position it is measured from, axis, unit, level: the brightness there, sliding, light: pressed lightly, ... }
+// Every stage has a _UIDynamicButton of its own, and an event brings all of them: the one the finger is in (phase 0 began, 1 changed), and
+// those it went through on the way (phase 2), which stay where they were. Only the first counts. Phase 3 is the end of a stage: back to the
+// stage below, or, without a touch, the finger is gone. The position runs along the button, from about -0.5 to 0.5; the other one is no number.
+// now: { from: the position it is measured from, level: the brightness there, set: as it is, light: pressed lightly, since: sliding since, ... }
 let now = null, slidAt = 0, heard = 0;
-const START = 0.06;                              // of the button's length: less is a finger that lies there
-function told(b) {
-  const touching = !!b._isTouching(), stage = Number(b._stage()), phase = Number(b._phase()), at = b._position(), force = Number(b._normalizedForce());
+const START = 0.06, TRAVEL = 1.6, SLIP = 250;    // less is a finger that lies there; 0.6 of the button is the whole range; ms: a shorter slide before a full press is only the press
+const set = (n, level) => { n.set = level; n.control.setBrightnessLevel_animated_(level, false); };
+const slipped = () => now && now.since && Date.now() - now.since > SLIP || Date.now() - slidAt < SLIP;
+function stop(n) { if (!n.since) return; if (Date.now() - n.since > SLIP) slidAt = Date.now(); const c = n.control; n.since = 0; c.noteValueUpdatesDidEnd(); }
+function gone() { const n = now; if (!n) return; now = null; const slid = !!n.since; stop(n); if (pref("measure") !== false) log("finger gone: " + n.events + " events, from " + round(n.low) + " to " + round(n.high) + ", force up to " + round(n.most) + (slid ? ", brightness " + round(n.begin) + " -> " + round(n.set) + ", is " + round(n.control.brightnessLevel()) : ", no slide")); }
+function told(all) {
+  let b = null, stage = -1, left = false;
+  for (const x of all) { const phase = Number(x._phase()); if (phase > 2) { if (!x._isTouching()) left = true; } else if (phase < 2) { const s = Number(x._stage()); if (s > stage) { b = x; stage = s; } } }
+  if (!b) { if (left) gone(); return; }
+  const p = b._position(), at = Number.isFinite(p[1]) ? p[1] : p[0], force = Number(b._normalizedForce()); if (!Number.isFinite(at)) return;
   if (!heard++) log("first event: button " + b._physicalButton() + ", source " + b._physicalButtonSource());
-  const over = !touching; if (!now && over) return;
-  if (!now) { now = { first: at, from: null, axis: -1, unit: 0, level: 0, sliding: false, light: false, felt: false, stage: -1, low: at.slice(), high: at.slice(), most: 0, events: 0, wrote: 0, screen: null, set: 0, end: 0 }; }
-  const n = now; n.events++; n.most = Math.max(n.most, force); for (const i of [0, 1]) { n.low[i] = Math.min(n.low[i], at[i]); n.high[i] = Math.max(n.high[i], at[i]); }
-  if (pref("measure") !== false && (stage !== n.stage || Date.now() - n.wrote > 300 || over)) { n.wrote = Date.now(); log("stage " + stage + ", phase " + phase + ", at " + at.map(round).join(" "), "force " + round(force) + " of " + round(b._nextStageNormalizedForceThreshold()) + "/" + round(b._pressedStageNormalizedForceThreshold()) + (touching ? "" : ", no touch")); }
-  n.stage = stage;
-  if (over) { log("finger gone: " + n.events + " events, moved " + [0, 1].map(i => round(n.high[i] - n.low[i])).join(" ") + ", force up to " + round(n.most) + (n.sliding ? ", brightness " + round(n.screen.brightness()) : ", no slide")); if (n.sliding) slidAt = Date.now(); now = null; return; }
-  if (stage >= FULL) { n.from = null; return; }    // pressed in full: that is for iOS
+  if (now && stage < LIGHT && Number(b._phase()) === 0) gone();       // a new touch, and the end of the last one was not heard
+  if (!now) now = { from: null, level: 0, set: 0, begin: 0, light: false, felt: false, since: 0, stage: -1, low: at, high: at, most: 0, events: 0, control: null };
+  const n = now; n.events++; n.most = Math.max(n.most, force); n.low = Math.min(n.low, at); n.high = Math.max(n.high, at);
+  if (stage !== n.stage) { n.stage = stage; if (pref("measure") !== false) log("stage " + stage + " at " + round(at) + ", force " + round(force)); }
+  if (stage >= FULL) { if (n.since && !slipped()) { set(n, n.begin); stop(n); } if (!n.since) n.light = false; n.from = null; return; }    // pressed in full: that is for iOS
   if (!n.light && (pref("start") === "A touch" || stage >= LIGHT)) { n.light = true; n.from = null; if (stage >= LIGHT) { n.felt = true; tap(); } }
-  if (!n.light) return; if (!n.from) { n.from = at.slice(); return; }
-  if (!n.sliding) {
-    const d = [Math.abs(at[0] - n.from[0]), Math.abs(at[1] - n.from[1])], axis = d[0] >= d[1] ? 0 : 1; n.unit = Math.max(...n.high.map(Math.abs)) > 1.5 ? 60 : 1;        // (a part of the length, or points)
-    if (d[axis] < START * n.unit) return; n.axis = axis; n.sliding = true; n.from = at.slice(); n.screen = screen(); n.level = Number(n.screen.brightness()); n.set = n.level; if (!n.felt) tap(); log("sliding, from brightness " + round(n.level)); return;
+  if (!n.light) return; if (n.from === null) { n.from = at; n.level = n.set; return; }
+  if (!n.since) {
+    if (Math.abs(at - n.from) < START) return;
+    n.control = control(); n.begin = n.level = n.set = clamp(Number(n.control.brightnessLevel())); n.from = at; n.since = Date.now(); n.control.noteValueUpdatesWillBegin(); if (!n.felt) tap(); return;
   }
-  const way = pref("reverse") ? -1 : 1, want = clamp(n.level + way * (at[n.axis] - n.from[n.axis]) / n.unit * (Number(pref("speed")) || 1)), end = want === 0 || want === 1;
-  if (end) { n.level = want; n.from = at.slice(); }       // measured anew from the end: turning back counts at once
+  // (the position is taken to grow downwards, as everywhere in UIKit: up is brighter)
+  const way = pref("reverse") ? 1 : -1, want = clamp(n.level + way * (at - n.from) * TRAVEL * (Number(pref("speed")) || 1)), end = want === 0 || want === 1;
+  if (end) { n.level = want; n.from = at; }       // measured anew from the end: turning back counts at once
   if (want === n.set || !end && Math.abs(want - n.set) < 0.004) return; if (end) tap();
-  n.set = want; n.screen.setBrightness_(want);
+  set(n, want);
 }
-if (!hook("_UIDynamicButtonEvent", "_setHIDEvent:", (self, orig) => { orig(); safe("button", () => { for (const b of buttonsOf(self)) told(b); }); })) throw new Error("not on this version of iOS: no events of the button");
+if (!hook("_UIDynamicButtonEvent", "_setHIDEvent:", (self, orig) => { orig(); safe("button", () => told(buttonsOf(self))); })) throw new Error("not on this version of iOS: no events of the button");
 
 // A full press at the end of a slide is a slip of the finger: no camera for it. Its release is kept back with it.
 const B = "SBCaptureHardwareButton"; let kept = false;
-if (!hook(B, "_handleButtonDownAtTimestamp:isAccessibilityEvent:", (self, orig) => { kept = !!(now && now.sliding) || Date.now() - slidAt < 250; if (kept) log("a full press while sliding: left out"); else orig(); })) log("no press");
+if (!hook(B, "_handleButtonDownAtTimestamp:isAccessibilityEvent:", (self, orig) => { kept = !!slipped(); if (kept) log("a full press while sliding: left out"); else orig(); })) log("no press");
 if (!hook(B, "_handleButtonUpAtTimestamp:forDownTimestamp:isAccessibilityEvent:", (self, orig) => { if (!kept) orig(); kept = false; })) log("no release");
 
 let on = true; const look = () => safe("feel", () => feel(on && displayOn())); look(); every(2, look);
-onSwitch(x => { on = x; now = null; look(); });
+onSwitch(x => { on = x; safe("end", gone); now = null; look(); });
