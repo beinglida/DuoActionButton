@@ -110,7 +110,16 @@ function openApp(id) {
   catch (e) { log("open: " + e); way = "the older way"; app().launchApplicationWithIdentifier_suspended_(id, false); }
   after(1.5, () => safe("open", () => { const s = a.processState(); log(id + " (" + way + "): " + (!s ? "not running" : s.isForeground() ? "in front" : "running, not in front")); }));
 }
+// The scanner of WeChat, by the address that WeChatScan of Netskao opens too. A link names no display and does not always bring the app to
+// the front: then the app is opened on the display in use as well.
+const WECHAT = "com.tencent.xin", openURL = url => app().openURL_options_completionHandler_(cls("NSURL").URLWithString_(url), {}, null);
+function scan() {
+  const a = cls("SBApplicationController").sharedInstance().applicationWithBundleIdentifier_(WECHAT); if (!a) { log("WeChat is not installed"); return; }
+  openURL("weixin://scanqrcode");
+  after(1.5, () => safe("scan", () => { const s = a.processState(), front = !!s && !!s.isForeground(); log("WeChat scan: " + (front ? "in front" : "not in front, opened as an app")); if (!front) openApp(WECHAT); }));
+}
 const ACTIONS = {
+  "WeChat Scan": scan,
   "Flashlight": () => { const c = cls("SBUIFlashlightController").sharedInstance(); c.setLevel_(c.level() ? 0 : 4); },
   "Camera": () => openApp("com.apple.camera"),
   "Silent mode": () => { const r = app().ringerControl(); r.setRingerMuted_withFeedback_reason_clientType_(!r._accessibilityIsRingerMuted(), true, "CamControl-Duo", 0); },
@@ -118,7 +127,7 @@ const ACTIONS = {
   "Lock": () => app()._simulateLockButtonPress(),
   "ClipLog": () => post("com.34306.cliplog.toggle"),                  // (the tweak ClipLog of jinsb has to be on)
   "App": what => { const id = what && bundleID(what); if (id) openApp(id); },
-  "Shortcut": what => { if (what) app().openURL_options_completionHandler_(cls("NSURL").URLWithString_("shortcuts://run-shortcut?name=" + encodeURIComponent(what)), {}, null); },
+  "Shortcut": what => { if (what) openURL("shortcuts://run-shortcut?name=" + encodeURIComponent(what)); },
 };
 // A short tap of the Taptic Engine, as a button gives one. iOS gives its own with silent mode: not two of them.
 // [style of UIImpactFeedbackGenerator, how many]: heavy is the strongest single one there is, so more than that is several in a row.
